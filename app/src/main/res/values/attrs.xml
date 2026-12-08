@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="animationDuration" format="integer">
+    </attr>
+    <attr name="arcProgressStyle" format="reference">
+    </attr>
+    <attr name="arc_angle" format="float">
+    </attr>
+    <attr name="arc_bottom_text" format="string">
+    </attr>
+    <attr name="arc_bottom_text_size" format="dimension">
+    </attr>
+    <attr name="arc_finished_color" format="color">
+    </attr>
+    <attr name="arc_max" format="integer">
+    </attr>
+    <attr name="arc_progress" format="integer">
+    </attr>
+    <attr name="arc_stroke_width" format="dimension">
+    </attr>
+    <attr name="arc_suffix_text" format="string">
+    </attr>
+    <attr name="arc_suffix_text_padding" format="dimension">
+    </attr>
+    <attr name="arc_suffix_text_size" format="dimension">
+    </attr>
+    <attr name="arc_text_color" format="color">
+    </attr>
+    <attr name="arc_text_size" format="dimension">
+    </attr>
+    <attr name="arc_unfinished_color" format="color">
+    </attr>
+    <attr name="circleProgressStyle" format="reference">
+    </attr>
+    <attr name="circle_finished_color" format="color">
+    </attr>
+    <attr name="circle_max" format="integer">
+    </attr>
+    <attr name="circle_prefix_text" format="string">
+    </attr>
+    <attr name="circle_progress" format="integer">
+    </attr>
+    <attr name="circle_suffix_text" format="string">
+    </attr>
+    <attr name="circle_text_color" format="color">
+    </attr>
+    <attr name="circle_text_size" format="dimension">
+    </attr>
+    <attr name="circle_unfinished_color" format="color">
+    </attr>
+    <attr name="civ_background_color" format="color">
+    </attr>
+    <attr name="civ_border" format="boolean">
+    </attr>
+    <attr name="civ_border_color" format="color">
+    </attr>
+    <attr name="civ_border_width" format="dimension">
+    </attr>
+    <attr name="civ_shadow" format="boolean">
+    </attr>
+    <attr name="civ_shadow_color" format="color">
+    </attr>
+    <attr name="civ_shadow_gravity">
+        <flag name="bottom" value="3" />
+        <flag name="center" value="1" />
+        <flag name="end" value="5" />
+        <flag name="start" value="4" />
+        <flag name="top" value="2" />
+    </attr>
+    <attr name="civ_shadow_radius" format="float">
+    </attr>
+    <attr name="cropAspectRatioX" format="integer">
+    </attr>
+    <attr name="cropAspectRatioY" format="integer">
+    </attr>
+    <attr name="cropAutoZoomEnabled" format="boolean">
+    </attr>
+    <attr name="cropBackgroundColor" format="color">
+    </attr>
+    <attr name="cropBorderCornerColor" format="color">
+    </attr>
+    <attr name="cropBorderCornerLength" format="dimension">
+    </attr>
+    <attr name="cropBorderCornerOffset" format="dimension">
+    </attr>
+    <attr name="cropBorderCornerThickness" format="dimension">
+    </attr>
+    <attr name="cropBorderLineColor" format="color">
+    </attr>
+    <attr name="cropBorderLineThickness" format="dimension">
+    </attr>
+    <attr name="cropFixAspectRatio" format="boolean">
+    </attr>
+    <attr name="cropFlipHorizontally" format="boolean">
+    </attr>
+    <attr name="cropFlipVertically" format="boolean">
+    </attr>
+    <attr name="cropGuidelines">
+        <enum name="off" value="0" />
+        <enum name="on" value="2" />
+        <enum name="onTouch" value="1" />
+    </attr>
+    <attr name="cropGuidelinesColor" format="color">
+    </attr>
+    <attr name="cropGuidelinesThickness" format="dimension">
+    </attr>
+    <attr name="cropInitialCropWindowPaddingRatio" format="float">
+    </attr>
+    <attr name="cropMaxCropResultHeightPX" format="float">
+    </attr>
+    <attr name="cropMaxCropResultWidthPX" format="float">
+    </attr>
+    <attr name="cropMaxZoom" format="integer">
+    </attr>
+    <attr name="cropMinCropResultHeightPX" format="float">
+    </attr>
+    <attr name="cropMinCropResultWidthPX" format="float">
+    </attr>
+    <attr name="cropMinCropWindowHeight" format="dimension">
+    </attr>
+    <attr name="cropMinCropWindowWidth" format="dimension">
+    </attr>
+    <attr name="cropMultiTouchEnabled" format="boolean">
+    </attr>
+    <attr name="cropSaveBitmapToInstanceState" format="boolean">
+    </attr>
+    <attr name="cropScaleType">
+        <enum name="center" value="1" />
+        <enum name="centerCrop" value="2" />
+        <enum name="centerInside" value="3" />
+        <enum name="fitCenter" value="0" />
+    </attr>
+    <attr name="cropShape">
+        <enum name="oval" value="1" />
+        <enum name="rectangle" value="0" />
+    </attr>
+    <attr name="cropShowCropOverlay" format="boolean">
+    </attr>
+    <attr name="cropShowProgressBar" format="boolean">
+    </attr>
+    <attr name="cropSnapRadius" format="dimension">
+    </attr>
+    <attr name="cropTouchRadius" format="dimension">
+    </attr>
+    <attr name="currentPageIndicatorColor" format="color">
+    </attr>
+    <attr name="donutProgressStyle" format="reference">
+    </attr>
+    <attr name="donut_background_color" format="color">
+    </attr>
+    <attr name="donut_circle_starting_degree" format="integer">
+    </attr>
+    <attr name="donut_finished_color" format="color">
+    </attr>
+    <attr name="donut_finished_stroke_width" format="dimension">
+    </attr>
+    <attr name="donut_inner_bottom_text" format="string">
+    </attr>
+    <attr name="donut_inner_bottom_text_color" format="color">
+    </attr>
+    <attr name="donut_inner_bottom_text_size" format="dimension">
+    </attr>
+    <attr name="donut_inner_drawable" format="reference">
+    </attr>
+    <attr name="donut_max" format="integer">
+    </attr>
+    <attr name="donut_prefix_text" format="string">
+    </attr>
+    <attr name="donut_progress" format="float">
+    </attr>
+    <attr name="donut_show_text" format="boolean">
+    </attr>
+    <attr name="donut_suffix_text" format="string">
+    </attr>
+    <attr name="donut_text" format="string">
+    </attr>
+    <attr name="donut_text_color" format="color">
+    </attr>
+    <attr name="donut_text_size" format="dimension">
+    </attr>
+    <attr name="donut_unfinished_color" format="color">
+    </attr>
+    <attr name="donut_unfinished_stroke_width" format="dimension">
+    </attr>
+    <attr name="dotDiameter" format="dimension">
+    </attr>
+    <attr name="dotGap" format="dimension">
+    </attr>
+    <attr name="fromDeg" format="float">
+    </attr>
+    <attr name="iconVisible" format="boolean">
+    </attr>
+    <attr name="layout_parallaxFactor" format="float">
+    </attr>
+    <attr name="matProg_barColor" format="color">
+    </attr>
+    <attr name="matProg_barSpinCycleTime" format="integer">
+    </attr>
+    <attr name="matProg_barWidth" format="dimension">
+    </attr>
+    <attr name="matProg_circleRadius" format="dimension">
+    </attr>
+    <attr name="matProg_fillRadius" format="boolean">
+    </attr>
+    <attr name="matProg_linearProgress" format="boolean">
+    </attr>
+    <attr name="matProg_progressIndeterminate" format="boolean">
+    </attr>
+    <attr name="matProg_rimColor" format="color">
+    </attr>
+    <attr name="matProg_rimWidth" format="dimension">
+    </attr>
+    <attr name="matProg_spinSpeed" format="float">
+    </attr>
+    <attr name="mfb_animate_favorite" format="boolean">
+    </attr>
+    <attr name="mfb_animate_unfavorite" format="boolean">
+    </attr>
+    <attr name="mfb_bounce_duration" format="integer">
+    </attr>
+    <attr name="mfb_color">
+        <enum name="black" value="0" />
+        <enum name="white" value="1" />
+    </attr>
+    <attr name="mfb_favorite_image" format="integer">
+    </attr>
+    <attr name="mfb_not_favorite_image" format="integer">
+    </attr>
+    <attr name="mfb_padding" format="integer">
+    </attr>
+    <attr name="mfb_rotation_angle" format="integer">
+    </attr>
+    <attr name="mfb_rotation_duration" format="integer">
+    </attr>
+    <attr name="mfb_size" format="integer">
+    </attr>
+    <attr name="mfb_type">
+        <enum name="heart" value="1" />
+        <enum name="star" value="0" />
+    </attr>
+    <attr name="pageIndicatorColor" format="color">
+    </attr>
+    <attr name="pivotX" format="fraction">
+    </attr>
+    <attr name="pivotY" format="fraction">
+    </attr>
+    <attr name="pstsDividerColor" format="color">
+    </attr>
+    <attr name="pstsDividerPadding" format="dimension">
+    </attr>
+    <attr name="pstsIndicatorColor" format="color">
+    </attr>
+    <attr name="pstsIndicatorHeight" format="dimension">
+    </attr>
+    <attr name="pstsScrollOffset" format="dimension">
+    </attr>
+    <attr name="pstsShouldExpand" format="boolean">
+    </attr>
+    <attr name="pstsTabBackground" format="reference">
+    </attr>
+    <attr name="pstsTabPaddingLeftRight" format="dimension">
+    </attr>
+    <attr name="pstsTextAllCaps" format="boolean">
+    </attr>
+    <attr name="pstsUnderlineColor" format="color">
+    </attr>
+    <attr name="pstsUnderlineHeight" format="dimension">
+    </attr>
+    <attr name="rollType">
+        <enum name="x" value="0" />
+        <enum name="y" value="1" />
+        <enum name="z" value="2" />
+    </attr>
+    <attr name="sweet_alert_bg_drawable" format="reference">
+    </attr>
+    <attr name="sweet_alert_content_text_color" format="reference|color">
+    </attr>
+    <attr name="sweet_alert_title_text_color" format="reference|color">
+    </attr>
+    <attr name="toDeg" format="float">
+    </attr>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal"
+    android:padding="6dp"
+    android:layout_width="match_parent"
+    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+    <TextView
+        android:id="@+id/LIST_MACHINE_ID"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="26dp"
+        android:singleLine="true"/>
+    <ImageView
+        android:id="@+id/LIST_MACHINE_PHOTO"
+        android:background="@color/background_even"
+        android:visibility="gone"
+        android:layout_width="128px"
+        android:layout_height="match_parent"
+        android:src="@drawable/ic_machine"
+        android:scaleType="fitCenter"
+        android:layout_marginEnd="6dp"/>
+    <TextView
+        android:textSize="16sp"
+        android:gravity="center_vertical"
+        android:layout_gravity="start|center_vertical"
+        android:id="@+id/LIST_MACHINE_NAME"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Example application"
+        android:layout_weight="10"/>
+</LinearLayout>

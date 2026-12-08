@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:icon="@drawable/ic_save_black_24dp"
+        android:id="@+id/action_machine_save"
+        android:title="Save"
+        app:showAsAction="always"/>
+    <item
+        android:icon="@drawable/ic_delete_black_24dp"
+        android:id="@+id/action_machine_delete"
+        android:title="Delete"
+        app:showAsAction="always"/>
+</menu>

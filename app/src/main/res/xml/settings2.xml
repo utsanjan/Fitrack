@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="@string/pref_bodybuilding_setting">
+        <androidx.preference.ListPreference
+            android:entries="@array/fonte_units"
+            android:title="@string/pref_preferredUnitTitle"
+            android:key="defaultUnit"
+            android:summary=""
+            android:defaultValue="0"
+            android:entryValues="@array/fonte_unitsEnum"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/pref_ui_setting">
+        <CheckBoxPreference
+            android:title="@string/pref_show_mp3_player"
+            android:key="prefShowMP3"
+            android:summary="@string/pref_show_mp3_player_summary"
+            android:defaultValue="false"/>
+    </PreferenceCategory>
+</PreferenceScreen>

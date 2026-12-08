@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal"
+    android:padding="6dp"
+    android:layout_width="match_parent"
+    android:layout_height="?android:attr/listPreferredItemHeight">
+    <TextView
+        android:id="@+id/LIST_BODYPART_ID"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="26dp"/>
+    <ImageView
+        android:id="@+id/LIST_BODYPART_LOGO"
+        android:background="@color/background_even"
+        android:layout_width="45dp"
+        android:layout_height="match_parent"
+        android:src="@drawable/silhouette"
+        android:scaleType="fitCenter"
+        android:layout_marginEnd="6dp"/>
+    <TextView
+        android:textSize="16sp"
+        android:gravity="center_vertical"
+        android:id="@+id/LIST_BODYPART"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:text="Example Body Part"
+        android:layout_weight="50"/>
+    <LinearLayout
+        android:layout_gravity="end"
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_weight="90">
+        <TextView
+            android:textSize="10sp"
+            android:gravity="center"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/lastRecordLabel"/>
+        <TextView
+            android:textSize="20sp"
+            android:gravity="center"
+            android:id="@+id/LIST_BODYPART_LASTRECORD"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="50 cm"/>
+    </LinearLayout>
+</LinearLayout>

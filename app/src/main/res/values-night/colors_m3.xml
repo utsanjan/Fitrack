@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 color scheme generated from brand color #1B69C9 (SchemeFidelity). -->
+<resources>
+    <color name="md_theme_primary">#AAC7FF</color>
+    <color name="md_theme_on_primary">#002F65</color>
+    <color name="md_theme_primary_container">#1B69C9</color>
+    <color name="md_theme_on_primary_container">#E5ECFF</color>
+    <color name="md_theme_inverse_primary">#005CBA</color>
+    <color name="md_theme_secondary">#B2C7F2</color>
+    <color name="md_theme_on_secondary">#1A3053</color>
+    <color name="md_theme_secondary_container">#34496E</color>
+    <color name="md_theme_on_secondary_container">#A4B9E4</color>
+    <color name="md_theme_tertiary">#FFB68D</color>
+    <color name="md_theme_on_tertiary">#532200</color>
+    <color name="md_theme_tertiary_container">#AD4F00</color>
+    <color name="md_theme_on_tertiary_container">#FFE7DB</color>
+    <color name="md_theme_error">#FFB4AB</color>
+    <color name="md_theme_on_error">#690005</color>
+    <color name="md_theme_error_container">#93000A</color>
+    <color name="md_theme_on_error_container">#FFDAD6</color>
+    <color name="md_theme_background">#111319</color>
+    <color name="md_theme_on_background">#E1E2EB</color>
+    <color name="md_theme_surface">#111319</color>
+    <color name="md_theme_on_surface">#E1E2EB</color>
+    <color name="md_theme_surface_variant">#424752</color>
+    <color name="md_theme_on_surface_variant">#C2C6D4</color>
+    <color name="md_theme_outline">#8C919E</color>
+    <color name="md_theme_outline_variant">#424752</color>
+    <color name="md_theme_inverse_surface">#E1E2EB</color>
+    <color name="md_theme_inverse_on_surface">#2E3037</color>
+    <color name="md_theme_surface_tint">#AAC7FF</color>
+    <color name="md_theme_surface_bright">#373940</color>
+    <color name="md_theme_surface_dim">#111319</color>
+    <color name="md_theme_surface_container_lowest">#0B0E14</color>
+    <color name="md_theme_surface_container_low">#191C22</color>
+    <color name="md_theme_surface_container">#1D2026</color>
+    <color name="md_theme_surface_container_high">#272A30</color>
+    <color name="md_theme_surface_container_highest">#32353B</color>
+    <color name="md_theme_primary_fixed">#D7E3FF</color>
+    <color name="md_theme_primary_fixed_dim">#AAC7FF</color>
+    <color name="md_theme_on_primary_fixed">#001B3E</color>
+    <color name="md_theme_on_primary_fixed_variant">#00458E</color>
+    <color name="md_theme_secondary_fixed">#D7E3FF</color>
+    <color name="md_theme_secondary_fixed_dim">#B2C7F2</color>
+    <color name="md_theme_on_secondary_fixed">#011B3D</color>
+    <color name="md_theme_on_secondary_fixed_variant">#32476B</color>
+    <color name="md_theme_tertiary_fixed">#FFDBC9</color>
+    <color name="md_theme_tertiary_fixed_dim">#FFB68D</color>
+    <color name="md_theme_on_tertiary_fixed">#321200</color>
+    <color name="md_theme_on_tertiary_fixed_variant">#763400</color>
+    <!-- Top app bar: elevated surface in dark mode, so the brand blue does not glare. -->
+    <color name="app_bar_background">#1D2026</color>
+    <color name="on_app_bar">#E1E2EB</color>
+    <color name="on_app_bar_variant">#C2C6D4</color>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="alert_width">290dp</dimen>
+    <dimen name="buttons_stroke_width">0px</dimen>
+    <dimen name="common_circle_width">3dp</dimen>
+    <dimen name="custom_image_size">53dp</dimen>
+    <dimen name="mi_baseline">16dp</dimen>
+    <dimen name="mi_baseline_half">8dp</dimen>
+    <dimen name="mi_button_cta_height">48dp</dimen>
+    <dimen name="mi_margin_bottom_pager_indicator">39dp</dimen>
+    <dimen name="mi_y_offset">144dp</dimen>
+    <dimen name="progress_circle_radius">34dp</dimen>
+    <dimen name="app_bar_height">64dp</dimen>
+    <dimen name="dialog_content_padding">24dp</dimen>
+</resources>

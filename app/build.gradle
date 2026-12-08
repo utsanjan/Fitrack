@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.easyfitness'
+    compileSdk 37
+
+    defaultConfig {
+        // New ID: the original release key is not available, so this ships as a new app.
+        applicationId 'com.utsanjan.fitrack'
+        minSdk 26
+        targetSdk 37
+        versionCode 32
+        versionName '1.0.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'androidx.core:core:1.19.1'
+    implementation 'androidx.activity:activity:1.13.0'
+    implementation 'androidx.fragment:fragment:1.9.1'
+    implementation 'androidx.preference:preference:1.2.1'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.coordinatorlayout:coordinatorlayout:1.3.0'
+    implementation 'androidx.core:core-splashscreen:1.2.0'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
+    implementation 'androidx.documentfile:documentfile:1.1.0'
+    implementation 'com.google.android.material:material:1.14.0'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.0.3'
+    implementation 'net.sourceforge.javacsv:javacsv:2.0'
+    implementation 'pl.droidsonroids.gif:android-gif-drawable:1.2.32'
+    implementation 'com.ogaclejapan.smarttablayout:library:2.0.0'
+    implementation 'com.ogaclejapan.smarttablayout:utils-v4:2.0.0'
+}

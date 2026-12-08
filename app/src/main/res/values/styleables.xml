@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reconstructed from the original R.styleable arrays (APKs do not keep declare-styleable). -->
+<resources>
+    <declare-styleable name="ArcProgress">
+        <attr name="arc_angle"/>
+        <attr name="arc_bottom_text"/>
+        <attr name="arc_bottom_text_size"/>
+        <attr name="arc_finished_color"/>
+        <attr name="arc_max"/>
+        <attr name="arc_progress"/>
+        <attr name="arc_stroke_width"/>
+        <attr name="arc_suffix_text"/>
+        <attr name="arc_suffix_text_padding"/>
+        <attr name="arc_suffix_text_size"/>
+        <attr name="arc_text_color"/>
+        <attr name="arc_text_size"/>
+        <attr name="arc_unfinished_color"/>
+    </declare-styleable>
+    <declare-styleable name="CircleProgress">
+        <attr name="circle_finished_color"/>
+        <attr name="circle_max"/>
+        <attr name="circle_prefix_text"/>
+        <attr name="circle_progress"/>
+        <attr name="circle_suffix_text"/>
+        <attr name="circle_text_color"/>
+        <attr name="circle_text_size"/>
+        <attr name="circle_unfinished_color"/>
+    </declare-styleable>
+    <declare-styleable name="CircularImageView">
+        <attr name="civ_background_color"/>
+        <attr name="civ_border"/>
+        <attr name="civ_border_color"/>
+        <attr name="civ_border_width"/>
+        <attr name="civ_shadow"/>
+        <attr name="civ_shadow_color"/>
+        <attr name="civ_shadow_gravity"/>
+        <attr name="civ_shadow_radius"/>
+    </declare-styleable>
+    <declare-styleable name="CropImageView">
+        <attr name="cropAspectRatioX"/>
+        <attr name="cropAspectRatioY"/>
+        <attr name="cropAutoZoomEnabled"/>
+        <attr name="cropBackgroundColor"/>
+        <attr name="cropBorderCornerColor"/>
+        <attr name="cropBorderCornerLength"/>
+        <attr name="cropBorderCornerOffset"/>
+        <attr name="cropBorderCornerThickness"/>
+        <attr name="cropBorderLineColor"/>
+        <attr name="cropBorderLineThickness"/>
+        <attr name="cropFixAspectRatio"/>
+        <attr name="cropFlipHorizontally"/>
+        <attr name="cropFlipVertically"/>
+        <attr name="cropGuidelines"/>
+        <attr name="cropGuidelinesColor"/>
+        <attr name="cropGuidelinesThickness"/>
+        <attr name="cropInitialCropWindowPaddingRatio"/>
+        <attr name="cropMaxCropResultHeightPX"/>
+        <attr name="cropMaxCropResultWidthPX"/>
+        <attr name="cropMaxZoom"/>
+        <attr name="cropMinCropResultHeightPX"/>
+        <attr name="cropMinCropResultWidthPX"/>
+        <attr name="cropMinCropWindowHeight"/>
+        <attr name="cropMinCropWindowWidth"/>
+        <attr name="cropMultiTouchEnabled"/>
+        <attr name="cropSaveBitmapToInstanceState"/>
+        <attr name="cropScaleType"/>
+        <attr name="cropShape"/>
+        <attr name="cropShowCropOverlay"/>
+        <attr name="cropShowProgressBar"/>
+        <attr name="cropSnapRadius"/>
+        <attr name="cropTouchRadius"/>
+    </declare-styleable>
+    <declare-styleable name="DonutProgress">
+        <attr name="donut_background_color"/>
+        <attr name="donut_circle_starting_degree"/>
+        <attr name="donut_finished_color"/>
+        <attr name="donut_finished_stroke_width"/>
+        <attr name="donut_inner_bottom_text"/>
+        <attr name="donut_inner_bottom_text_color"/>
+        <attr name="donut_inner_bottom_text_size"/>
+        <attr name="donut_inner_drawable"/>
+        <attr name="donut_max"/>
+        <attr name="donut_prefix_text"/>
+        <attr name="donut_progress"/>
+        <attr name="donut_show_text"/>
+        <attr name="donut_suffix_text"/>
+        <attr name="donut_text"/>
+        <attr name="donut_text_color"/>
+        <attr name="donut_text_size"/>
+        <attr name="donut_unfinished_color"/>
+        <attr name="donut_unfinished_stroke_width"/>
+    </declare-styleable>
+    <declare-styleable name="InkPageIndicator">
+        <attr name="animationDuration"/>
+        <attr name="currentPageIndicatorColor"/>
+        <attr name="dotDiameter"/>
+        <attr name="dotGap"/>
+        <attr name="pageIndicatorColor"/>
+    </declare-styleable>
+    <declare-styleable name="MaterialFavoriteButton">
+        <attr name="mfb_animate_favorite"/>
+        <attr name="mfb_animate_unfavorite"/>
+        <attr name="mfb_bounce_duration"/>
+        <attr name="mfb_color"/>
+        <attr name="mfb_favorite_image"/>
+        <attr name="mfb_not_favorite_image"/>
+        <attr name="mfb_padding"/>
+        <attr name="mfb_rotation_angle"/>
+        <attr name="mfb_rotation_duration"/>
+        <attr name="mfb_size"/>
+        <attr name="mfb_type"/>
+    </declare-styleable>
+    <declare-styleable name="PagerSlidingTabStrip">
+        <attr name="pstsDividerColor"/>
+        <attr name="pstsDividerPadding"/>
+        <attr name="pstsIndicatorColor"/>
+        <attr name="pstsIndicatorHeight"/>
+        <attr name="pstsScrollOffset"/>
+        <attr name="pstsShouldExpand"/>
+        <attr name="pstsTabBackground"/>
+        <attr name="pstsTabPaddingLeftRight"/>
+        <attr name="pstsTextAllCaps"/>
+        <attr name="pstsUnderlineColor"/>
+        <attr name="pstsUnderlineHeight"/>
+    </declare-styleable>
+    <declare-styleable name="ParallaxLayout_Layout">
+        <attr name="layout_parallaxFactor"/>
+    </declare-styleable>
+    <declare-styleable name="ProgressWheel">
+        <attr name="matProg_barColor"/>
+        <attr name="matProg_barSpinCycleTime"/>
+        <attr name="matProg_barWidth"/>
+        <attr name="matProg_circleRadius"/>
+        <attr name="matProg_fillRadius"/>
+        <attr name="matProg_linearProgress"/>
+        <attr name="matProg_progressIndeterminate"/>
+        <attr name="matProg_rimColor"/>
+        <attr name="matProg_rimWidth"/>
+        <attr name="matProg_spinSpeed"/>
+    </declare-styleable>
+    <declare-styleable name="Rotate3dAnimation">
+        <attr name="fromDeg"/>
+        <attr name="pivotX"/>
+        <attr name="pivotY"/>
+        <attr name="rollType"/>
+        <attr name="toDeg"/>
+    </declare-styleable>
+    <declare-styleable name="Themes">
+        <attr name="arcProgressStyle"/>
+        <attr name="circleProgressStyle"/>
+        <attr name="donutProgressStyle"/>
+    </declare-styleable>
+    <declare-styleable name="editableinput_view">
+        <attr name="android:textSize"/>
+        <attr name="android:gravity"/>
+        <attr name="android:text"/>
+        <attr name="android:maxLines"/>
+        <attr name="android:lines"/>
+        <attr name="android:inputType"/>
+        <attr name="iconVisible"/>
+    </declare-styleable>
+</resources>

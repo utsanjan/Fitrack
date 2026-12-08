@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="crop_image_activity_no_permissions">取消中，未授予所需权限</string>
-    <string name="crop_image_activity_title" />
     <string name="crop_image_menu_crop">裁切</string>
     <string name="crop_image_menu_flip">翻转</string>
     <string name="crop_image_menu_flip_horizontally">水平翻转</string>

@@ -13,11 +13,11 @@ import com.easyfitness.DAO.DAOMachine;
 import com.easyfitness.DAO.Machine;
 import com.easyfitness.R;
 import com.easyfitness.utils.ImageUtil;
-import com.github.ivbaranov.mfb.MaterialFavoriteButton;
+import com.easyfitness.utils.FavoriteButton;
 
 /* loaded from: classes.dex */
 public class MachineCursorAdapter extends CursorAdapter implements Filterable {
-    MaterialFavoriteButton iFav;
+    FavoriteButton iFav;
     DAOMachine mDbMachine;
     private LayoutInflater mInflater;
 
@@ -33,7 +33,10 @@ public class MachineCursorAdapter extends CursorAdapter implements Filterable {
     public void bindView(View view, Context context, Cursor cursor) {
         ((TextView) view.findViewById(R.id.LIST_MACHINE_ID)).setText(cursor.getString(cursor.getColumnIndex("_id")));
         ((TextView) view.findViewById(R.id.LIST_MACHINE_NAME)).setText(cursor.getString(cursor.getColumnIndex("name")));
-        ((TextView) view.findViewById(R.id.LIST_MACHINE_SHORT_DESCRIPTION)).setText(cursor.getString(cursor.getColumnIndex(DAOMachine.DESCRIPTION)));
+        TextView descView = (TextView) view.findViewById(R.id.LIST_MACHINE_SHORT_DESCRIPTION);
+        String descText = cursor.getString(cursor.getColumnIndex(DAOMachine.DESCRIPTION));
+        descView.setText(descText);
+        descView.setVisibility(descText == null || descText.trim().isEmpty() ? View.GONE : View.VISIBLE);
         ImageView imageView = (ImageView) view.findViewById(R.id.LIST_MACHINE_PHOTO);
         String string = cursor.getString(cursor.getColumnIndex(DAOMachine.PICTURE));
         int i = cursor.getInt(cursor.getColumnIndex("type"));
@@ -53,7 +56,7 @@ public class MachineCursorAdapter extends CursorAdapter implements Filterable {
         } else {
             imageView.setImageResource(R.drawable.ic_running);
         }
-        this.iFav = (MaterialFavoriteButton) view.findViewById(R.id.LIST_MACHINE_FAVORITE);
+        this.iFav = (FavoriteButton) view.findViewById(R.id.LIST_MACHINE_FAVORITE);
         this.iFav.setFavorite(cursor.getInt(6) == 1);
         this.iFav.setRotationDuration(500);
         this.iFav.setAnimateFavorite(true);
@@ -67,7 +70,7 @@ public class MachineCursorAdapter extends CursorAdapter implements Filterable {
     }
 
     public /* synthetic */ void lambda$bindView$0$MachineCursorAdapter(View view) {
-        MaterialFavoriteButton materialFavoriteButton = (MaterialFavoriteButton) view;
+        FavoriteButton materialFavoriteButton = (FavoriteButton) view;
         boolean isFavorite = materialFavoriteButton.isFavorite();
         materialFavoriteButton.setFavoriteAnimated(!isFavorite);
         DAOMachine dAOMachine = this.mDbMachine;

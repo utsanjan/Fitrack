@@ -28,6 +28,20 @@ public class AppDialog {
         void onClick(AppDialog dialog);
     }
 
+    public interface OnItemChosenListener {
+        void onChosen(AppDialog dialog, int which);
+    }
+
+    private CharSequence[] choiceItems;
+    private int choiceChecked = -1;
+    private OnItemChosenListener choiceListener;
+
+    /** Shows a single-choice list instead of action buttons (only a Cancel button remains). */
+    public AppDialog setSingleChoiceItems(CharSequence[] items, int checked, OnItemChosenListener l) {
+        this.choiceItems = items; this.choiceChecked = checked; this.choiceListener = l;
+        return this;
+    }
+
     private final Context context;
     private final int type;
     private CharSequence title;
@@ -104,6 +118,16 @@ public class AppDialog {
             frame.setPadding(pad, pad / 2, pad, 0);
             frame.addView(customView);
             builder.setView(frame);
+        }
+        if (choiceItems != null) {
+            builder.setSingleChoiceItems(choiceItems, choiceChecked, (d, which) -> {
+                if (choiceListener != null) choiceListener.onChosen(this, which);
+                dismiss();
+            });
+            builder.setNegativeButton(android.R.string.cancel, null);
+            builder.setCancelable(cancelable);
+            dialog = builder.show();
+            return this;
         }
         builder.setPositiveButton(confirmText != null ? confirmText : context.getString(android.R.string.ok), null);
         if (showCancel) {

@@ -1,457 +1,450 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:name="tab_fontes"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/tab_fontes"
-    android:background="#eeeeee"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
     android:fillViewport="true">
+
     <LinearLayout
-        android:gravity="top"
-        android:orientation="vertical"
-        android:background="#eeeeee"
-        android:paddingLeft="0dp"
-        android:paddingTop="0dp"
-        android:paddingRight="0dp"
-        android:paddingBottom="0dp"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
-        android:scrollbars="vertical"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        android:animateLayoutChanges="true">
-        <androidx.cardview.widget.CardView
+        android:animateLayoutChanges="true"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="16dp">
+
+        <!-- Exercise picker -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="5dp"
-            style="@style/CardViewStyle">
+            android:layout_height="wrap_content">
+
             <LinearLayout
-                android:orientation="vertical"
-                android:padding="2dp"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <com.mikhaellopez.circularimageview.CircularImageView
-                        android:layout_gravity="center"
-                        android:id="@+id/imageMachine"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@drawable/ic_machine"
-                        android:layout_centerVertical="true"
-                        android:layout_alignParentStart="true"
-                        app:civ_border_color="#eeeeee"
-                        app:civ_border_width="0dp"
-                        app:civ_shadow="false"
-                        app:civ_shadow_color="#8bc34a"
-                        app:civ_shadow_radius="0"/>
-                    <AutoCompleteTextView
-                        android:layout_gravity="center_vertical"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/imageMachine"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/colorSurfaceContainerHighest"
+                    android:contentDescription="@string/ExerciceLabel"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_machine"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:hint="@string/MachineHint">
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
                         android:id="@+id/editMachine"
+                        style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/MachineHint"
-                        android:singleLine="true"
-                        android:layout_centerVertical="true"
-                        android:inputType="textNoSuggestions"
+                        android:completionThreshold="1"
                         android:imeOptions="actionNext"
-                        android:layout_toStartOf="@+id/buttonListMachine"
-                        android:layout_toEndOf="@+id/imageMachine"/>
-                    <ImageButton
-                        android:id="@+id/buttonListMachine"
-                        android:background="@android:color/transparent"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginRight="40dp"
-                        android:src="@drawable/list"
-                        android:adjustViewBounds="true"
-                        android:baselineAlignBottom="false"
-                        android:cropToPadding="false"
-                        android:layout_centerVertical="true"
-                        android:layout_alignParentEnd="true"/>
-                </RelativeLayout>
+                        android:inputType="textNoSuggestions|textCapSentences"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <ImageButton
+                    style="@style/Widget.App.IconButton"
+                    android:id="@+id/buttonListMachine"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@string/MachinesLabel"
+                    android:src="@drawable/ic_m3_list" />
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Exercise type (only shown for a new exercise) -->
         <LinearLayout
-            android:orientation="horizontal"
             android:id="@+id/exerciseTypeSelectionLayout"
-            android:visibility="visible"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:baselineAligned="false">
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+
             <TextView
-                android:gravity="center"
-                android:layout_gravity="center_vertical"
                 android:id="@+id/maxText2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Exercise Type :"
-                android:layout_weight="0"
-                android:layout_marginStart="5dp"/>
-            <androidx.cardview.widget.CardView
-                android:layout_width="0dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginBottom="4dp"
+                android:text="@string/what_type_of_exercise"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/exerciseTypeToggle"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="40"
-                app:cardCornerRadius="5dp"
-                style="@style/CardViewStyle">
-                <TextView
-                    android:gravity="center"
+                app:checkedButton="@+id/bodyBuildingSelection"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <Button
                     android:id="@+id/bodyBuildingSelection"
-                    android:background="@color/background_odd"
-                    android:layout_width="match_parent"
+                    style="@style/Widget.App.SegmentedButton"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/FonteLabel"/>
-            </androidx.cardview.widget.CardView>
-            <androidx.cardview.widget.CardView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="40"
-                app:cardCornerRadius="5dp"
-                style="@style/CardViewStyle">
-                <TextView
-                    android:gravity="center"
+                    android:layout_weight="1"
+                    android:text="@string/FonteLabel" />
+
+                <Button
                     android:id="@+id/cardioSelection"
+                    style="@style/Widget.App.SegmentedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/CardioLabel" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+        </LinearLayout>
+
+        <!-- Strength inputs -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:id="@+id/bodybuildingLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/CardioLabel"/>
-            </androidx.cardview.widget.CardView>
-        </LinearLayout>
-        <LinearLayout
-            android:orientation="horizontal"
-            android:id="@+id/bodybuildingLayout"
-            android:visibility="visible"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:baselineAligned="false">
-            <androidx.cardview.widget.CardView
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_weight="40"
-                app:cardCornerRadius="5dp"
-                style="@style/CardViewStyle">
-                <LinearLayout
-                    android:orientation="vertical"
-                    android:background="@drawable/border"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-                    <TextView
-                        android:gravity="center"
-                        android:layout_width="match_parent"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/SerieLabel"/>
-                    <EditText
-                        android:gravity="center"
-                        android:layout_gravity="center"
-                        android:id="@+id/editSerie"
-                        android:layout_width="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/SerieLabel">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editSerie"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:inputType="number"
+                            android:selectAllOnFocus="true"
+                            android:text="2" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="2"
-                        android:minEms="2"
-                        android:inputType="number"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-            <androidx.cardview.widget.CardView
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_weight="40"
-                app:cardCornerRadius="5dp"
-                style="@style/CardViewStyle">
-                <LinearLayout
-                    android:orientation="vertical"
-                    android:background="@drawable/border"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-                    <TextView
-                        android:gravity="center"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/RepetitionLabel_short"/>
-                    <EditText
-                        android:textSize="18sp"
-                        android:gravity="center"
-                        android:layout_gravity="center"
-                        android:id="@+id/editRepetition"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="10"
-                        android:minEms="2"
-                        android:inputType="number"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-            <androidx.cardview.widget.CardView
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_weight="40"
-                app:cardCornerRadius="5dp"
-                style="@style/CardViewStyle">
-                <LinearLayout
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:background="@drawable/border"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <TextView
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:hint="@string/RepetitionLabel_short">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editRepetition"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:inputType="number"
+                            android:text="10" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/poidsLabel"
-                        android:layout_width="wrap_content"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/PoidsLabel"/>
-                    <LinearLayout
-                        android:orientation="horizontal"
-                        android:background="@drawable/border"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content">
-                        <EditText
-                            android:gravity="center"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1.3"
+                        android:hint="@string/PoidsLabel">
+
+                        <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editPoids"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="10"
-                            android:minEms="3"
-                            android:inputType="numberDecimal"/>
-                        <Spinner
-                            android:entries="@array/fonte_units"
-                            android:id="@+id/spinnerUnit"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minEms="3"/>
-                    </LinearLayout>
-                    <LinearLayout
-                        android:layout_gravity="center_horizontal"
-                        android:orientation="horizontal"
-                        android:id="@+id/minmaxLayout"
-                        android:visibility="visible"
+                            android:gravity="center"
+                            android:inputType="numberDecimal"
+                            android:text="10" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <Spinner
+                        android:id="@+id/spinnerUnit"
                         android:layout_width="wrap_content"
-                        android:layout_height="0dp"
-                        android:baselineAligned="false"
-                        android:layout_weight="10">
-                        <TextView
-                            android:gravity="center"
-                            android:paddingLeft="5dp"
-                            android:paddingRight="5dp"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/min"/>
-                        <TextView
-                            android:gravity="center"
-                            android:id="@+id/minText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="40 kg"/>
-                        <TextView
-                            android:gravity="center"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/max"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="5dp"/>
-                        <TextView
-                            android:gravity="center"
-                            android:id="@+id/maxText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="80 kg"/>
-                    </LinearLayout>
+                        android:layout_height="56dp"
+                        android:layout_gravity="bottom"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_unit_spinner"
+                        android:entries="@array/fonte_units"
+                        android:minWidth="80dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="32dp" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
-        </LinearLayout>
-        <LinearLayout
-            android:orientation="horizontal"
-            android:id="@+id/cardioLayout"
-            android:visibility="gone"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:baselineAligned="false">
-            <androidx.cardview.widget.CardView
-                android:layout_height="wrap_content"
-                android:layout_weight="30"
-                app:cardCornerRadius="5dp"
-                style="@style/CardViewStyle">
+
                 <LinearLayout
-                    android:orientation="vertical"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:id="@+id/minmaxLayout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
                     <TextView
-                        android:gravity="center"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/min"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/minText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="40 kg"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:text="@string/max"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/maxText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="80 kg"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
+
+                <!-- Cardio inputs -->
+                <LinearLayout
+                    android:id="@+id/cardioLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/textDistance"
-                        android:layout_width="match_parent"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/DistanceLabel"/>
-                    <EditText
-                        android:gravity="center"
-                        android:id="@+id/editDistance"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="numberDecimal"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="30"
-                app:cardCornerRadius="5dp"
-                style="@style/CardViewStyle">
-                <LinearLayout
-                    android:orientation="vertical"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <TextView
-                        android:gravity="center"
+                        android:layout_weight="1"
+                        android:hint="@string/DistanceLabel">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editDistance"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/textDuration"
-                        android:layout_width="match_parent"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/DurationLabel"/>
-                    <EditText
-                        android:gravity="center"
-                        android:id="@+id/editDuration"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ems="5"
-                        android:inputType="time"/>
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:hint="@string/duration_hint_hm"
+                        app:endIconDrawable="@drawable/ic_m3_timer"
+                        app:endIconMode="custom">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editDuration"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:inputType="time" />
+                    </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
-        </LinearLayout>
-        <androidx.cardview.widget.CardView
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Details (collapsible) -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="5dp"
-            style="@style/CardViewStyle">
+            android:layout_marginTop="12dp">
+
             <LinearLayout
-                android:orientation="vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:animateLayoutChanges="true">
-                <ImageButton
-                    android:layout_gravity="center_vertical"
-                    android:id="@+id/buttonExpandArrow"
-                    android:background="@android:color/transparent"
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:src="@drawable/baseline_keyboard_arrow_up_black_36"
-                    android:adjustViewBounds="false"
-                    android:baselineAlignBottom="false"
-                    android:cropToPadding="false"/>
+                android:animateLayoutChanges="true"
+                android:orientation="vertical">
+
+                <!-- Header row: a label says what the section holds; the whole row toggles it. -->
                 <LinearLayout
-                    android:orientation="vertical"
-                    android:id="@+id/notesLayout"
-                    android:visibility="visible"
+                    android:id="@+id/detailsHeader"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <LinearLayout
-                        android:orientation="horizontal"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="4dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/details_section"
+                        android:textAppearance="?attr/textAppearanceTitleSmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <ImageButton
+                        android:id="@+id/buttonExpandArrow"
+                        style="@style/Widget.App.IconButton"
+                        android:contentDescription="@string/details_section"
+                        android:src="@drawable/ic_m3_expand_less" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/notesLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="12dp">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-                        <TextView
-                            android:layout_gravity="center_vertical"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:text="@string/DateLabel"
-                            android:layout_weight="100"
-                            android:layout_marginStart="8dp"/>
-                        <EditText
-                            android:layout_gravity="start"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/DateLabel"
+                        app:startIconDrawable="@drawable/ic_m3_event">
+
+                        <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editDate"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:maxLines="1"
-                            android:ems="9"
-                            android:inputType="date"/>
-                    </LinearLayout>
+                            android:inputType="date"
+                            android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
                     <LinearLayout
-                        android:orientation="horizontal"
                         android:id="@+id/restTimeLayout"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-                        <TextView
-                            android:layout_gravity="center_vertical"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/activate_rest_time"
-                            android:layout_weight="100"
-                            android:layout_marginStart="8dp"/>
-                        <CheckBox
-                            android:layout_gravity="center_vertical"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/restTimecheckBox"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:checked="true"
-                            android:text=""/>
-                        <TextView
-                            android:layout_gravity="center_vertical"
+                            android:text="@string/activate_rest_time"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                        <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/restTimeLabel"
-                            android:layout_width="wrap_content"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                            android:layout_width="148dp"
                             android:layout_height="wrap_content"
-                            android:text="@string/rest_time"
-                            android:layout_weight="100"
-                            android:layout_marginStart="8dp"/>
-                        <EditText
-                            android:id="@+id/editRestTime"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="60"
-                            android:ems="4"
-                            android:inputType="number"
-                            android:layout_marginEnd="8dp"/>
+                            android:layout_marginStart="12dp"
+                            android:hint="@string/rest_time">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editRestTime"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:inputType="number"
+                                android:text="60" />
+                        </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
+
                     <LinearLayout
-                        android:layout_gravity="top"
-                        android:orientation="vertical"
-                        android:visibility="gone"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
                         <TextView
-                            android:gravity="start"
-                            android:layout_gravity="start"
                             android:id="@+id/textFonteNote"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/NotesLabel"
-                            android:layout_marginStart="8dp"/>
+                            android:text="@string/NotesLabel" />
+
                         <EditText
-                            android:layout_gravity="bottom"
                             android:id="@+id/editFonteNote"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:minHeight="40dp"
                             android:hint="@string/NotesLabel"
-                            android:maxLines="5"
-                            android:lines="3"
-                            android:height="40dp"
-                            android:minLines="2"
-                            android:ems="10"
-                            android:inputType="textMultiLine"/>
+                            android:inputType="textMultiLine"
+                            android:minLines="2" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
-        <LinearLayout
-            android:orientation="vertical"
+        </com.google.android.material.card.MaterialCardView>
+
+        <Button
+            style="@style/Widget.App.Button.Primary"
+            android:id="@+id/addperff"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <Button
-                android:id="@+id/addperff"
-                android:background="@drawable/round_corner_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                android:text="@string/AddLabel"/>
-            <TextView
-                android:layout_gravity="start"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/TopTenLabel"
-                android:layout_marginStart="3dp"/>
-        </LinearLayout>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/AddLabel"
+            app:icon="@drawable/ic_m3_add" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/TopTenLabel"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnSurface" />
+
         <com.easyfitness.utils.ExpandedListView
             android:id="@+id/listRecord"
-            android:scrollbars="none"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:divider="@null"
             android:dividerHeight="0dp"
-            android:fastScrollEnabled="false"
             android:isScrollContainer="false"
-            android:animateLayoutChanges="false"/>
+            android:scrollbars="none" />
+
+        <TextView
+            android:id="@+id/recentSetsEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="@string/empty_recent_sets"
+            android:textAppearance="@style/TextAppearance.App.Description"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

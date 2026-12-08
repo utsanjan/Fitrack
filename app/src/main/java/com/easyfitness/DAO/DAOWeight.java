@@ -42,7 +42,7 @@ public class DAOWeight extends DAOBase {
         contentValues.put("poids", Float.valueOf(f));
         contentValues.put("profil_id", Long.valueOf(profile.getId()));
         writableDatabase.insert(TABLE_NAME, null, contentValues);
-        writableDatabase.close();
+        // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
     }
 
     private ProfileWeight getMeasure(long j) {
@@ -63,7 +63,7 @@ public class DAOWeight extends DAOBase {
             date = new Date();
         }
         ProfileWeight profileWeight = new ProfileWeight(this.mCursor.getLong(0), date, this.mCursor.getFloat(2), this.mCursor.getLong(3));
-        readableDatabase.close();
+        // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
         return profileWeight;
     }
 
@@ -85,7 +85,7 @@ public class DAOWeight extends DAOBase {
             date = new Date();
         }
         ProfileWeight profileWeight = new ProfileWeight(this.mCursor.getLong(0), date, this.mCursor.getFloat(2), this.mCursor.getLong(3));
-        readableDatabase.close();
+        // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
         return profileWeight;
     }
 

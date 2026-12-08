@@ -49,7 +49,7 @@ public class BodyPartListAdapter extends ArrayAdapter<BodyPart> implements View.
         viewHolder.txtID.setText(String.valueOf(item.getId()));
         viewHolder.txtName.setText(getContext().getResources().getText(item.getResourceNameID()));
         if (item.getLastMeasure() != null) {
-            viewHolder.txtLastMeasure.setText(String.valueOf(item.getLastMeasure().getBodyMeasure()));
+            viewHolder.txtLastMeasure.setText(com.easyfitness.utils.Units.measureWithUnit(getContext(), (int) item.getId(), item.getLastMeasure().getBodyMeasure()));
         } else {
             viewHolder.txtLastMeasure.setText("-");
         }

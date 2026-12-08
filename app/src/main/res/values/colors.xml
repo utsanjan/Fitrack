@@ -58,4 +58,5 @@
     <color name="toolbar_background">#1b69c9</color>
     <color name="trans_success_stroke_color">#33a5dc86</color>
     <color name="warning_stroke_color">#f8bb86</color>
+    <color name="intro_art_tile">#E3EAF8</color>
 </resources>

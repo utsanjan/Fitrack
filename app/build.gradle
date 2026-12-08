@@ -2,6 +2,15 @@ plugins {
     id 'com.android.application'
 }
 
+// Release signing: the key lives outside the repo. Path can be overridden with the
+// FITRACK_KEYSTORE_PROPERTIES environment variable. Never commit keys or passwords.
+def keystorePropsFile = file(System.getenv('FITRACK_KEYSTORE_PROPERTIES')
+        ?: "${System.getProperty('user.home')}/AndroidKeys/Fitrack/keystore.properties")
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
 android {
     namespace 'com.easyfitness'
     compileSdk 37
@@ -11,12 +20,26 @@ android {
         applicationId 'com.utsanjan.fitrack'
         minSdk 26
         targetSdk 37
-        versionCode 32
-        versionName '1.0.0'
+        versionCode 33
+        versionName '0.18.0'
+    }
+
+    signingConfigs {
+        if (keystorePropsFile.exists()) {
+            release {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (keystorePropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -55,6 +78,7 @@ dependencies {
     implementation 'com.github.PhilJay:MPAndroidChart:v3.0.3'
     implementation 'net.sourceforge.javacsv:javacsv:2.0'
     implementation 'pl.droidsonroids.gif:android-gif-drawable:1.2.32'
-    implementation 'com.ogaclejapan.smarttablayout:library:2.0.0'
     implementation 'com.ogaclejapan.smarttablayout:utils-v4:2.0.0'
+
+    testImplementation 'junit:junit:4.13.2'
 }

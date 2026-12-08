@@ -1,6 +1,7 @@
 package com.easyfitness.machines;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -29,10 +30,8 @@ import com.easyfitness.DAO.DAORecord;
 import com.easyfitness.DAO.Machine;
 import com.easyfitness.R;
 import com.easyfitness.utils.ImageUtil;
-import com.easyfitness.utils.RealPathUtil;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.easyfitness.utils.AppToast;
-import com.theartofdev.edmodo.cropper.CropImage;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -66,7 +65,7 @@ public class MachineDetailsFragment extends Fragment {
     DAOMachine mDbMachine = null;
     DAORecord mDbRecord = null;
     View fragmentView = null;
-    ImageUtil imgUtil = null;
+    final ImageUtil imgUtil = new ImageUtil(this);
     boolean isCreateMuscleDialogActive = false;
     String mCurrentPhotoPath = null;
     public TextWatcher watcher = new TextWatcher() { // from class: com.easyfitness.machines.MachineDetailsFragment.1
@@ -150,12 +149,8 @@ public class MachineDetailsFragment extends Fragment {
 
     public /* synthetic */ void lambda$new$4$MachineDetailsFragment(View view) {
         if (view.getId() == R.id.cardioSelection) {
-            this.cardioSelector.setBackgroundColor(getResources().getColor(R.color.background_odd));
-            this.bodybuildingSelector.setBackgroundColor(getResources().getColor(R.color.background));
             this.selectedType = 1;
         } else {
-            this.cardioSelector.setBackgroundColor(getResources().getColor(R.color.background));
-            this.bodybuildingSelector.setBackgroundColor(getResources().getColor(R.color.background_odd));
             this.selectedType = 0;
         }
     }
@@ -184,11 +179,16 @@ public class MachineDetailsFragment extends Fragment {
         this.cardioSelector = (TextView) inflate.findViewById(R.id.cardioSelection);
         this.exerciseTypeSelectorLayout = (LinearLayout) inflate.findViewById(R.id.exerciseTypeSelectionLayout);
         this.machineAction = (FloatingActionButton) inflate.findViewById(R.id.actionCamera);
-        this.imgUtil = new ImageUtil(this.machinePhoto);
+        this.imgUtil.setView(this.machinePhoto);
+        this.imgUtil.setOnImageReadyListener(path -> {
+            this.mCurrentPhotoPath = path;
+            requestForSave();
+        });
         buildMusclesTable();
         Bundle arguments = getArguments();
         this.machineIdArg = arguments.getLong("machineID");
         this.machineProfilIdArg = arguments.getLong("machineProfile");
+        this.musclesList.setShowSoftInputOnFocus(false);
         this.musclesList.setOnClickListener(this.onClickMusclesList);
         this.musclesList.setOnFocusChangeListener(this.onFocusMachineList);
         this.machinePhoto.setOnLongClickListener(this.onLongClickMachinePhoto);
@@ -212,16 +212,12 @@ public class MachineDetailsFragment extends Fragment {
         this.mCurrentPhotoPath = this.mMachine.getPicture();
         this.exerciseTypeSelectorLayout.setVisibility(8);
         if (this.mMachine.getType() == 1) {
-            this.cardioSelector.setBackgroundColor(getResources().getColor(R.color.background_odd));
             this.bodybuildingSelector.setVisibility(8);
-            this.bodybuildingSelector.setBackgroundColor(getResources().getColor(R.color.background));
             this.selectedType = this.mMachine.getType();
             inflate.findViewById(R.id.machine_muscles).setVisibility(8);
             inflate.findViewById(R.id.machine_muscles_textview).setVisibility(8);
         } else {
-            this.cardioSelector.setBackgroundColor(getResources().getColor(R.color.background));
             this.cardioSelector.setVisibility(8);
-            this.bodybuildingSelector.setBackgroundColor(getResources().getColor(R.color.background_odd));
             this.selectedType = this.mMachine.getType();
         }
         inflate.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() { // from class: com.easyfitness.machines.MachineDetailsFragment.2
@@ -232,9 +228,9 @@ public class MachineDetailsFragment extends Fragment {
                     ImageUtil.setPic(MachineDetailsFragment.this.machinePhoto, MachineDetailsFragment.this.mCurrentPhotoPath);
                 } else {
                     if (MachineDetailsFragment.this.mMachine.getType() == 0) {
-                        MachineDetailsFragment.this.imgUtil.getView().setImageDrawable(MachineDetailsFragment.this.getActivity().getResources().getDrawable(R.drawable.ic_machine));
+                        MachineDetailsFragment.this.imgUtil.getView().setImageDrawable(androidx.core.content.ContextCompat.getDrawable(MachineDetailsFragment.this.getActivity(), R.drawable.ic_machine));
                     } else {
-                        MachineDetailsFragment.this.imgUtil.getView().setImageDrawable(MachineDetailsFragment.this.getActivity().getResources().getDrawable(R.drawable.ic_running));
+                        MachineDetailsFragment.this.imgUtil.getView().setImageDrawable(androidx.core.content.ContextCompat.getDrawable(MachineDetailsFragment.this.getActivity(), R.drawable.ic_running));
                     }
                     MachineDetailsFragment.this.machinePhoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
                 }
@@ -280,7 +276,7 @@ public class MachineDetailsFragment extends Fragment {
     }
 
     public /* synthetic */ void lambda$onCreateView$6$MachineDetailsFragment(ImageUtil imageUtil) {
-        imageUtil.getView().setImageDrawable(getActivity().getResources().getDrawable(R.drawable.ic_machine));
+        imageUtil.getView().setImageDrawable(androidx.core.content.ContextCompat.getDrawable(getActivity(), R.drawable.ic_machine));
         this.mCurrentPhotoPath = null;
         requestForSave();
     }
@@ -316,7 +312,7 @@ public class MachineDetailsFragment extends Fragment {
             return true;
         }
         this.isCreateMuscleDialogActive = true;
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getActivity());
         builder.setTitle(getResources().getString(R.string.selectMuscles));
         builder.setMultiChoiceItems(this._muscles, this._selections, new DialogInterface.OnMultiChoiceClickListener() { // from class: com.easyfitness.machines.-$$Lambda$MachineDetailsFragment$YZoMQC6D1x-P9XB895M-f9ta9Y0
             @Override // android.content.DialogInterface.OnMultiChoiceClickListener
@@ -376,70 +372,8 @@ public class MachineDetailsFragment extends Fragment {
     }
 
     private boolean CreatePhotoSourceDialog() {
-        if (this.imgUtil == null) {
-            this.imgUtil = new ImageUtil();
-        }
-        return this.imgUtil.CreatePhotoSourceDialog(this);
-    }
-
-    @Override // androidx.fragment.app.Fragment
-    public void onActivityResult(int i, int i2, Intent intent) {
-        super.onActivityResult(i, i2, intent);
-        if (i == 1) {
-            if (i2 == -1) {
-                String filePath = this.imgUtil.getFilePath();
-                this.mCurrentPhotoPath = filePath;
-                ImageUtil.setPic(this.machinePhoto, filePath);
-                ImageUtil.saveThumb(this.mCurrentPhotoPath);
-                this.imgUtil.galleryAddPic(this, this.mCurrentPhotoPath);
-                requestForSave();
-                return;
-            }
-            return;
-        }
-        if (i == 2) {
-            if (i2 == -1) {
-                String realPath = RealPathUtil.getRealPath(getContext(), intent.getData());
-                ImageUtil.setPic(this.machinePhoto, realPath);
-                ImageUtil.saveThumb(realPath);
-                this.mCurrentPhotoPath = realPath;
-                requestForSave();
-                return;
-            }
-            return;
-        }
-        if (i != 203) {
-            return;
-        }
-        CropImage.ActivityResult activityResult = CropImage.getActivityResult(intent);
-        if (i2 != -1) {
-            if (i2 == 204) {
-                activityResult.getError();
-                return;
-            }
-            return;
-        }
-        String realPath2 = RealPathUtil.getRealPath(getContext(), activityResult.getUri());
-        File file = new File(realPath2);
-        new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-        if ("mounted".equals(Environment.getExternalStorageState())) {
-            File externalStoragePublicDirectory = Environment.getExternalStoragePublicDirectory("/FastnFitness/Camera/");
-            if (!externalStoragePublicDirectory.exists()) {
-                externalStoragePublicDirectory.mkdirs();
-            }
-            try {
-                File moveFile = this.imgUtil.moveFile(file, externalStoragePublicDirectory);
-                Log.v("Moving", "Moving file successful.");
-                realPath2 = moveFile.getPath();
-            } catch (IOException e) {
-                e.printStackTrace();
-                Log.v("Moving", "Moving file failed.");
-            }
-            ImageUtil.setPic(this.machinePhoto, realPath2);
-            ImageUtil.saveThumb(realPath2);
-            this.mCurrentPhotoPath = realPath2;
-            requestForSave();
-        }
+        this.imgUtil.CreatePhotoSourceDialog(this.mCurrentPhotoPath != null && !this.mCurrentPhotoPath.isEmpty());
+        return true;
     }
 
     public void setMuscleText(String str) {

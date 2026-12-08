@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App-wide typeface: Google Sans Flex on the whole Material 3 type scale and the legacy platform text appearances. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="TextAppearance.App.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.App.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.App.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <!-- Supporting paragraphs (intro slides, profile hint, About texts): a step below BodyMedium so they read as secondary. -->
+    <style name="TextAppearance.App.Description" parent="TextAppearance.App.BodyMedium">
+        <item name="android:textSize">13sp</item>
+        <item name="lineHeight">19sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">19sp</item>
+        <item name="android:letterSpacing">0.015</item>
+    </style>
+    <style name="TextAppearance.App.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.App.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.App.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.App.Legacy" parent="@android:style/TextAppearance.Material">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.Small" parent="@android:style/TextAppearance.Material.Small">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.Medium" parent="@android:style/TextAppearance.Material.Medium">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.Large" parent="@android:style/TextAppearance.Material.Large">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.ListItem" parent="@android:style/TextAppearance.Material.Subhead">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.ListItemSmall" parent="@android:style/TextAppearance.Material.Subhead">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.ListItemSecondary" parent="@android:style/TextAppearance.Material.Body1">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.Button" parent="@android:style/TextAppearance.Material.Button">
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.SmallInverse" parent="@android:style/TextAppearance.Material.Small.Inverse">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.MediumInverse" parent="@android:style/TextAppearance.Material.Medium.Inverse">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+    <style name="TextAppearance.App.Legacy.LargeInverse" parent="@android:style/TextAppearance.Material.Large.Inverse">
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+</resources>

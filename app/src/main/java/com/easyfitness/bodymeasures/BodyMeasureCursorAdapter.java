@@ -41,20 +41,16 @@ public class BodyMeasureCursorAdapter extends CursorAdapter {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DAOUtils.DATE_FORMAT);
             simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
             Date parse = simpleDateFormat.parse(cursor.getString(1));
-            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(this.mContext.getApplicationContext());
+            DateFormat dateFormat = com.easyfitness.utils.DateConverter.displayDateFormat();
             dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
             textView.setText(dateFormat.format(parse));
         } catch (ParseException e) {
             textView.setText("");
             e.printStackTrace();
         }
-        ((TextView) view.findViewById(R.id.LIST_BODYMEASURE_WEIGHT)).setText(cursor.getString(3));
+        ((TextView) view.findViewById(R.id.LIST_BODYMEASURE_WEIGHT)).setText(
+                com.easyfitness.utils.Units.measureWithUnit(context, cursor.getInt(2), cursor.getFloat(3)));
         CardView cardView = (CardView) view.findViewById(R.id.CARDVIEW);
-        if (cursor.getPosition() % 2 == 0) {
-            cardView.setBackgroundColor(context.getResources().getColor(R.color.background_even));
-        } else {
-            cardView.setBackgroundColor(context.getResources().getColor(R.color.background));
-        }
         ImageView imageView = (ImageView) view.findViewById(R.id.deleteButton);
         imageView.setTag(Long.valueOf(cursor.getLong(0)));
         imageView.setOnClickListener(new View.OnClickListener() { // from class: com.easyfitness.bodymeasures.-$$Lambda$BodyMeasureCursorAdapter$tazTmELg0y6MND7hN9BlkfZdl_A

@@ -1,60 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="320dp"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content">
-    <gr.antoniom.chronometer.Chronometer
-        android:textSize="@dimen/abc_text_size_display_3_material"
+    android:paddingStart="@dimen/dialog_content_padding"
+    android:paddingTop="@dimen/dialog_content_padding"
+    android:paddingEnd="@dimen/dialog_content_padding"
+    android:paddingBottom="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center"
+        android:text="@string/ChronometerLabel"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+        android:textColor="?attr/colorOnSurface" />
+
+    <gr.antoniom.chronometer.Chronometer
         android:id="@+id/chronoValue"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
+        android:gravity="center"
+        android:keepScreenOn="true"
         android:text="00:00"
-        android:keepScreenOn="true"/>
+        android:textAppearance="?attr/textAppearanceDisplayMedium"
+        android:textColor="?attr/colorOnSurface" />
+
     <LinearLayout
-        android:layout_gravity="center"
-        android:orientation="horizontal"
-        android:background="#3e80b4"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        style="?android:attr/buttonBarStyle">
+        android:gravity="center"
+        android:orientation="horizontal">
+
         <Button
-            android:textStyle="bold"
-            android:textColor="@color/launcher_background"
-            android:id="@+id/btn_startstop"
-            android:background="@drawable/radio_button"
-            android:focusable="true"
-            android:clickable="true"
-            android:layout_width="70dp"
-            android:layout_height="30dp"
-            android:layout_margin="10dp"
-            android:text="@string/start"
-            style="?android:attr/buttonBarButtonStyle"/>
-        <Button
-            android:textStyle="bold"
-            android:textColor="@color/launcher_background"
             android:id="@+id/btn_reset"
-            android:background="@drawable/radio_button"
-            android:focusable="true"
-            android:clickable="true"
-            android:layout_width="70dp"
-            android:layout_height="30dp"
-            android:layout_margin="10dp"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:text="@string/reset"
-            android:layout_marginStart="5dp"
-            style="?android:attr/buttonBarButtonStyle"/>
+            app:icon="@drawable/ic_m3_restart" />
+
         <Button
-            android:textStyle="bold"
-            android:textColor="@color/launcher_background"
+            android:id="@+id/btn_startstop"
+            style="@style/Widget.Material3.Button.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/player_stop"
+            app:icon="@drawable/ic_m3_pause" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <Button
             android:id="@+id/btn_exit"
-            android:background="@drawable/radio_button"
-            android:focusable="true"
-            android:clickable="true"
-            android:layout_width="70dp"
-            android:layout_height="30dp"
-            android:layout_margin="10dp"
-            android:text="@string/exit"
-            android:layout_marginStart="5dp"
-            style="?android:attr/buttonBarButtonStyle"/>
+            style="@style/Widget.Material3.Button.TextButton.Dialog"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/exit" />
     </LinearLayout>
 </LinearLayout>

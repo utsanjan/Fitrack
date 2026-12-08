@@ -8,7 +8,6 @@ import androidx.fragment.app.Fragment;
 import androidx.viewpager.widget.ViewPager;
 import com.easyfitness.MainActivity;
 import com.easyfitness.R;
-import com.ogaclejapan.smarttablayout.SmartTabLayout;
 import com.ogaclejapan.smarttablayout.utils.v4.FragmentPagerItemAdapter;
 import com.ogaclejapan.smarttablayout.utils.v4.FragmentPagerItems;
 
@@ -46,9 +45,9 @@ public class FontesPagerFragment extends Fragment {
             FragmentPagerItemAdapter fragmentPagerItemAdapter = new FragmentPagerItemAdapter(getChildFragmentManager(), FragmentPagerItems.with(getContext()).add(R.string.ExerciceLabel, FontesFragment.class).add(R.string.GraphLabel, FonteGraphFragment.class, arguments).add(R.string.HistoryLabel, FonteHistoryFragment.class, arguments).create());
             this.pagerAdapter = fragmentPagerItemAdapter;
             this.mViewPager.setAdapter(fragmentPagerItemAdapter);
-            SmartTabLayout smartTabLayout = (SmartTabLayout) inflate.findViewById(R.id.viewpagertab);
-            smartTabLayout.setViewPager(this.mViewPager);
-            smartTabLayout.setOnPageChangeListener(new ViewPager.OnPageChangeListener() { // from class: com.easyfitness.fonte.FontesPagerFragment.1
+            com.google.android.material.tabs.TabLayout smartTabLayout = (com.google.android.material.tabs.TabLayout) inflate.findViewById(R.id.viewpagertab);
+            smartTabLayout.setupWithViewPager(this.mViewPager);
+            this.mViewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() { // from class: com.easyfitness.fonte.FontesPagerFragment.1
                 @Override // androidx.viewpager.widget.ViewPager.OnPageChangeListener
                 public void onPageScrollStateChanged(int i) {
                 }

@@ -118,6 +118,8 @@ public class FonteHistoryFragment extends Fragment {
         this.dateList = (Spinner) inflate.findViewById(R.id.filterDate);
         this.exerciseList = (Spinner) inflate.findViewById(R.id.filterMachine);
         this.filterList = (ListView) inflate.findViewById(R.id.listFilterRecord);
+        com.easyfitness.utils.EmptyState.attach(this.filterList, inflate.findViewById(R.id.historyEmpty), R.drawable.ic_sym_history,
+                getString(R.string.empty_history_title), getString(R.string.empty_history_hint));
         this.tSerie = (TextView) inflate.findViewById(R.id.SERIE_CELL);
         this.tReps = (TextView) inflate.findViewById(R.id.REPETITION_CELL);
         this.tWeight = (TextView) inflate.findViewById(R.id.POIDS_CELL);
@@ -176,7 +178,7 @@ public class FonteHistoryFragment extends Fragment {
         Date date;
         if (!str2.equals(getContext().getResources().getText(R.string.all).toString())) {
             try {
-                DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getContext().getApplicationContext());
+                DateFormat dateFormat = com.easyfitness.utils.DateConverter.displayDateFormat();
                 dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
                 date = dateFormat.parse(str2);
             } catch (ParseException e) {

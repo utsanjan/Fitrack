@@ -19,8 +19,8 @@ import java.util.Arrays;
 /* loaded from: classes.dex */
 public class CropOverlayView extends View {
     private boolean initializedCropWindow;
-    private int mAspectRatioX;
-    private int mAspectRatioY;
+    private int mAspectRatioX = 1;
+    private int mAspectRatioY = 1;
     private Paint mBackgroundPaint;
     private float mBorderCornerLength;
     private float mBorderCornerOffset;
@@ -63,7 +63,7 @@ public class CropOverlayView extends View {
         this.mPath = new Path();
         this.mBoundsPoints = new float[8];
         this.mCalcBounds = new RectF();
-        this.mTargetAspectRatio = this.mAspectRatioX / this.mAspectRatioY;
+        this.mTargetAspectRatio = (float) this.mAspectRatioX / this.mAspectRatioY;
         this.mInitialCropWindowRect = new Rect();
     }
 
@@ -305,7 +305,7 @@ public class CropOverlayView extends View {
             rectF.top = max2 + f5;
             rectF.bottom = min2 - f5;
             float width = getWidth() / 2.0f;
-            this.mTargetAspectRatio = this.mAspectRatioX / this.mAspectRatioY;
+            this.mTargetAspectRatio = (float) this.mAspectRatioX / this.mAspectRatioY;
             float max3 = Math.max(this.mCropWindowHandler.getMinCropWidth(), rectF.height() * this.mTargetAspectRatio) / 2.0f;
             rectF.left = width - max3;
             rectF.right = width + max3;

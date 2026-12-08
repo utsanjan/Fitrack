@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Unit picker drawn like the outlined text fields next to it: 1dp outline, 4dp corners, dropdown arrow at the end. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="1dp" android:color="?attr/colorOutline" />
+            <corners android:radius="4dp" />
+        </shape>
+    </item>
+    <item
+        android:width="24dp"
+        android:height="24dp"
+        android:drawable="@drawable/ic_sym_arrow_drop_down"
+        android:end="8dp"
+        android:gravity="end|center_vertical" />
+</layer-list>

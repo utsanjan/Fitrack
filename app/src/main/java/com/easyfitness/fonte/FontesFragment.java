@@ -1,6 +1,7 @@
 package com.easyfitness.fonte;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.DialogInterface;
@@ -18,7 +19,8 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import android.widget.CompoundButton;
 import android.widget.DatePicker;
 import android.widget.EditText;
@@ -45,10 +47,8 @@ import com.easyfitness.DAO.IRecord;
 import com.easyfitness.DAO.Machine;
 import com.easyfitness.DAO.Profile;
 import com.easyfitness.DAO.Weight;
-import com.easyfitness.DatePickerDialogFragment;
 import com.easyfitness.MainActivity;
 import com.easyfitness.R;
-import com.easyfitness.TimePickerDialogFragment;
 import com.easyfitness.fonte.FontesFragment;
 import com.easyfitness.machines.ExerciseDetailsPager;
 import com.easyfitness.machines.MachineArrayFullAdapter;
@@ -57,7 +57,7 @@ import com.easyfitness.utils.DateConverter;
 import com.easyfitness.utils.ExpandedListView;
 import com.easyfitness.utils.ImageUtil;
 import com.easyfitness.utils.UnitConverter;
-import com.mikhaellopez.circularimageview.CircularImageView;
+import com.google.android.material.imageview.ShapeableImageView;
 import com.easyfitness.utils.AppToast;
 import java.text.DecimalFormat;
 import java.text.ParseException;
@@ -84,10 +84,9 @@ public class FontesFragment extends Fragment {
     Spinner unitSpinner = null;
     ImageButton detailsExpandArrow = null;
     EditText restTimeEdit = null;
-    CheckBox restTimeCheck = null;
-    DatePickerDialogFragment mDateFrag = null;
-    TimePickerDialogFragment mDurationFrag = null;
-    CircularImageView machineImage = null;
+    CompoundButton restTimeCheck = null;
+    private MaterialButtonToggleGroup exerciseTypeToggle;
+    ShapeableImageView machineImage = null;
     TextView minText = null;
     TextView maxText = null;
     int lTableColor = 1;
@@ -215,7 +214,7 @@ public class FontesFragment extends Fragment {
     public /* synthetic */ void lambda$new$1$FontesFragment(View view) {
         LinearLayout linearLayout = this.detailsLayout;
         linearLayout.setVisibility(linearLayout.isShown() ? 8 : 0);
-        this.detailsExpandArrow.setImageResource(this.detailsLayout.isShown() ? R.drawable.baseline_keyboard_arrow_up_black_36 : R.drawable.baseline_keyboard_arrow_down_black_36);
+        this.detailsExpandArrow.setImageResource(this.detailsLayout.isShown() ? R.drawable.ic_m3_expand_less : R.drawable.ic_m3_expand_more);
         saveSharedParams();
     }
 
@@ -258,7 +257,7 @@ public class FontesFragment extends Fragment {
                 this.serieEdit.setText(String.format("%d", Integer.valueOf(fonte.getSerie())));
                 this.poidsEdit.setText(new DecimalFormat("#.##").format(fonte.getPoids()));
             } else if (record.getType() == 1) {
-                this.distanceEdit.setText(new DecimalFormat("#.##").format(((Cardio) record).getDistance()));
+                this.distanceEdit.setText(com.easyfitness.utils.Units.formatDistance(getContext(), ((Cardio) record).getDistance()));
                 this.durationEdit.setText(DateConverter.durationToHoursMinutesStr(((Cardio) record).getDuration()));
             }
             AppToast.infoToast(getMainActivity(), getString(R.string.recordcopied), 80, AppToast.LENGTH_SHORT);
@@ -277,9 +276,7 @@ public class FontesFragment extends Fragment {
             return;
         }
         try {
-            SimpleDateFormat simpleDateFormat = new SimpleDateFormat("dd/MM/yyyy");
-            simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-            date = simpleDateFormat.parse(this.dateEdit.getText().toString());
+            date = DateConverter.parseDisplayDate(this.dateEdit.getText().toString());
         } catch (ParseException e) {
             e.printStackTrace();
             date = new Date();
@@ -306,9 +303,9 @@ public class FontesFragment extends Fragment {
                 i = 0;
             }
             this.mDbBodyBuilding.addBodyBuildingRecord(date2, this.machineEdit.getText().toString(), Integer.parseInt(this.serieEdit.getText().toString()), Integer.parseInt(this.repetitionEdit.getText().toString()), f, getProfil(), i, "", DateConverter.currentTime());
-            float totalWeightSession = this.mDbBodyBuilding.getTotalWeightSession(date2);
-            float totalWeightMachine = this.mDbBodyBuilding.getTotalWeightMachine(date2, this.machineEdit.getText().toString());
-            int nbSeries = this.mDbBodyBuilding.getNbSeries(date2, this.machineEdit.getText().toString());
+            float totalWeightSession = this.mDbBodyBuilding.getTotalWeightSession(date2, getProfil());
+            float totalWeightMachine = this.mDbBodyBuilding.getTotalWeightMachine(date2, this.machineEdit.getText().toString(), getProfil());
+            int nbSeries = this.mDbBodyBuilding.getNbSeries(date2, this.machineEdit.getText().toString(), getProfil());
             boolean isChecked = this.restTimeCheck.isChecked();
             try {
                 i2 = Integer.valueOf(this.restTimeEdit.getText().toString()).intValue();
@@ -316,7 +313,10 @@ public class FontesFragment extends Fragment {
                 i2 = 60;
                 this.restTimeEdit.setText("60");
             }
-            if (isChecked && DateConverter.dateToLocalDateStr(date2, getContext()).equals(DateConverter.dateToLocalDateStr(new Date(), getContext()))) {
+            // Only for sets logged for today. Compare against today's *local* date: the set's date is stored as
+            // midnight GMT, but formatting "now" in GMT gives the wrong day for part of the day outside GMT.
+            if (isChecked && DateConverter.dateToLocalDateStr(date2, getContext()).equals(DateConverter.currentDate())) {
+                if (this.mActivity instanceof MainActivity) ((MainActivity) this.mActivity).requestNotificationPermission();
                 CountdownDialogbox countdownDialogbox = new CountdownDialogbox(this.mActivity, i2);
                 countdownDialogbox.setNbSeries(nbSeries);
                 countdownDialogbox.setTotalWeightMachine(totalWeightMachine);
@@ -337,14 +337,15 @@ public class FontesFragment extends Fragment {
                 e2.printStackTrace();
                 j = 0;
             }
-            this.mDbCardio.addCardioRecord(date2, DateConverter.currentTime(), this.machineEdit.getText().toString(), this.distanceEdit.getText().toString().isEmpty() ? 0.0f : Float.parseFloat(this.distanceEdit.getText().toString()), j, getProfil());
+            this.mDbCardio.addCardioRecord(date2, DateConverter.currentTime(), this.machineEdit.getText().toString(), com.easyfitness.utils.Units.distanceToKm(getContext(), this.distanceEdit.getText().toString()), j, getProfil());
         }
         getActivity().findViewById(R.id.drawer_layout).requestFocus();
         hideKeyboard(view);
         this.lTableColor = (this.lTableColor + i3) % 2;
         refreshData();
         this.machineEdit.setAdapter(new ArrayAdapter(getView().getContext(), android.R.layout.simple_dropdown_item_1line, this.mDb.getAllMachines(getProfil())));
-        this.addButton.setText(getView().getContext().getString(R.string.AddLabel) + "\n(" + DateConverter.currentTime() + ")");
+        // The new set shows up at the top of "Recent sets", so the button keeps its one-line label.
+        this.addButton.setText(R.string.AddLabel);
         this.mDbCardio.closeCursor();
         this.mDbBodyBuilding.closeCursor();
         this.mDb.closeCursor();
@@ -379,7 +380,7 @@ public class FontesFragment extends Fragment {
                         FontesFragment.AnonymousClass1.this.lambda$onClick$0$FontesFragment$1(adapterView, view2, i, j);
                     }
                 });
-                AlertDialog.Builder builder = new AlertDialog.Builder(view.getContext());
+                AlertDialog.Builder builder = new MaterialAlertDialogBuilder(view.getContext());
                 builder.setTitle(R.string.selectMachineDialogLabel);
                 builder.setView(listView);
                 FontesFragment.this.machineListDialog = builder.create();
@@ -463,7 +464,7 @@ public class FontesFragment extends Fragment {
 
     private void showRecordListMenu(final long j) {
         String[] strArr = {getActivity().getResources().getString(R.string.DeleteLabel), getActivity().getResources().getString(R.string.EditLabel), getActivity().getResources().getString(R.string.ShareLabel)};
-        AlertDialog.Builder builder = new AlertDialog.Builder(getView().getContext());
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getView().getContext());
         builder.setTitle("").setItems(strArr, new DialogInterface.OnClickListener() { // from class: com.easyfitness.fonte.-$$Lambda$FontesFragment$30PoTtI3F5wzJATt-Es-rTLXW9U
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
@@ -481,7 +482,7 @@ public class FontesFragment extends Fragment {
             return;
         }
         if (i == 1) {
-            Toast.makeText(getActivity(), R.string.edit_soon_available, 0).show();
+            AppToast.show(getActivity(), R.string.edit_soon_available, AppToast.LENGTH_SHORT);
             return;
         }
         if (i != 2) {
@@ -493,7 +494,7 @@ public class FontesFragment extends Fragment {
             replace = getView().getContext().getResources().getText(R.string.ShareTextDefault).toString().replace(getView().getContext().getResources().getText(R.string.ShareParamWeight), String.valueOf(fonte.getPoids())).replace(getView().getContext().getResources().getText(R.string.ShareParamMachine), fonte.getExercise());
         } else {
             Cardio cardio = (Cardio) record;
-            replace = "I have done __METER__ in __TIME__ on __MACHINE__.".replace("__METER__", String.valueOf(cardio.getDistance())).replace("__TIME__", String.valueOf(cardio.getDuration())).replace(getView().getContext().getResources().getText(R.string.ShareParamMachine), cardio.getExercise());
+            replace = "I have done __METER__ in __TIME__ on __MACHINE__.".replace("__METER__", com.easyfitness.utils.Units.formatDistance(getContext(), cardio.getDistance()) + " " + com.easyfitness.utils.Units.distanceUnit(getContext())).replace("__TIME__", DateConverter.durationToReadableStr(getContext(), cardio.getDuration())).replace(getView().getContext().getResources().getText(R.string.ShareParamMachine), cardio.getExercise());
         }
         shareRecord(replace);
     }
@@ -525,14 +526,17 @@ public class FontesFragment extends Fragment {
         this.repetitionEdit = (EditText) inflate.findViewById(R.id.editRepetition);
         this.poidsEdit = (EditText) inflate.findViewById(R.id.editPoids);
         this.recordList = (ExpandedListView) inflate.findViewById(R.id.listRecord);
+        this.recordList.setEmptyView(inflate.findViewById(R.id.recentSetsEmpty));
         this.machineListButton = (ImageButton) inflate.findViewById(R.id.buttonListMachine);
         this.addButton = (Button) inflate.findViewById(R.id.addperff);
         this.unitSpinner = (Spinner) inflate.findViewById(R.id.spinnerUnit);
         this.detailsLayout = (LinearLayout) inflate.findViewById(R.id.notesLayout);
         this.detailsExpandArrow = (ImageButton) inflate.findViewById(R.id.buttonExpandArrow);
         this.restTimeEdit = (EditText) inflate.findViewById(R.id.editRestTime);
-        this.restTimeCheck = (CheckBox) inflate.findViewById(R.id.restTimecheckBox);
-        this.machineImage = (CircularImageView) inflate.findViewById(R.id.imageMachine);
+        this.restTimeCheck = (CompoundButton) inflate.findViewById(R.id.restTimecheckBox);
+        this.exerciseTypeToggle = (MaterialButtonToggleGroup) inflate.findViewById(R.id.exerciseTypeToggle);
+        com.easyfitness.utils.SegmentedButtons.install(this.exerciseTypeToggle);
+        this.machineImage = (ShapeableImageView) inflate.findViewById(R.id.imageMachine);
         this.minText = (TextView) inflate.findViewById(R.id.minText);
         this.maxText = (TextView) inflate.findViewById(R.id.maxText);
         this.bodyBuildingLayout = (LinearLayout) inflate.findViewById(R.id.bodybuildingLayout);
@@ -544,6 +548,9 @@ public class FontesFragment extends Fragment {
         this.restTimeLayout = (LinearLayout) inflate.findViewById(R.id.restTimeLayout);
         this.durationEdit = (EditText) inflate.findViewById(R.id.editDuration);
         this.distanceEdit = (EditText) inflate.findViewById(R.id.editDistance);
+        if (this.distanceEdit.getParent() != null && this.distanceEdit.getParent().getParent() instanceof com.google.android.material.textfield.TextInputLayout) {
+            ((com.google.android.material.textfield.TextInputLayout) this.distanceEdit.getParent().getParent()).setHint(com.easyfitness.utils.Units.distanceLabel(inflate.getContext()));
+        }
         this.addButton.setOnClickListener(this.clickAddButton);
         this.machineListButton.setOnClickListener(this.onClickMachineListWithIcons);
         this.dateEdit.setOnClickListener(this.clickDateEdit);
@@ -559,6 +566,7 @@ public class FontesFragment extends Fragment {
         this.machineEdit.setOnItemClickListener(this.onItemClickFilterList);
         this.recordList.setOnItemLongClickListener(this.itemlongclickDeleteRecord);
         this.detailsExpandArrow.setOnClickListener(this.collapseDetailsClick);
+        inflate.findViewById(R.id.detailsHeader).setOnClickListener(this.collapseDetailsClick);
         this.restTimeEdit.setOnFocusChangeListener(this.restTimeEditChange);
         this.restTimeCheck.setOnCheckedChangeListener(this.restTimeCheckChange);
         this.bodybuildingSelector.setOnClickListener(this.clickExerciseTypeSelector);
@@ -626,57 +634,24 @@ public class FontesFragment extends Fragment {
     }
 
     private void showDatePickerFragment() {
-        DatePickerDialogFragment datePickerDialogFragment = this.mDateFrag;
-        if (datePickerDialogFragment == null) {
-            DatePickerDialogFragment newInstance = DatePickerDialogFragment.newInstance(this.dateSet);
-            this.mDateFrag = newInstance;
-            newInstance.show(getActivity().getFragmentManager().beginTransaction(), "dialog");
-        } else {
-            if (datePickerDialogFragment.isVisible()) {
-                return;
-            }
-            this.mDateFrag.show(getActivity().getFragmentManager().beginTransaction(), "dialog");
-        }
+        com.easyfitness.utils.M3Pickers.showDate(getActivity(), this.dateSet);
     }
 
     private void showTimePicker() {
-        TimePickerDialogFragment timePickerDialogFragment = this.mDurationFrag;
-        if (timePickerDialogFragment == null) {
-            TimePickerDialogFragment newInstance = TimePickerDialogFragment.newInstance(this.timeSet);
-            this.mDurationFrag = newInstance;
-            newInstance.show(getActivity().getFragmentManager().beginTransaction(), "dialog_time");
-        } else {
-            if (timePickerDialogFragment.isVisible()) {
-                return;
-            }
-            this.mDurationFrag.show(getActivity().getFragmentManager().beginTransaction(), "dialog_time");
-        }
+        com.easyfitness.utils.M3Pickers.showDuration(getActivity(), this.durationEdit.getText().toString(), this.timeSet);
     }
 
     public boolean shareRecord(String str) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getView().getContext());
-        builder.setTitle(getView().getContext().getResources().getText(R.string.ShareTitle));
-        builder.setMessage(getView().getContext().getResources().getText(R.string.ShareInstruction));
-        final EditText editText = new EditText(getView().getContext());
-        editText.setText(str);
-        builder.setView(editText);
-        builder.setPositiveButton(getView().getContext().getResources().getText(R.string.ShareText), new DialogInterface.OnClickListener() { // from class: com.easyfitness.fonte.FontesFragment.2
-            @Override // android.content.DialogInterface.OnClickListener
-            public void onClick(DialogInterface dialogInterface, int i) {
-                String obj = editText.getText().toString();
-                Intent intent = new Intent();
-                intent.setAction("android.intent.action.SEND");
-                intent.putExtra("android.intent.extra.TEXT", obj);
-                intent.setType("text/plain");
-                FontesFragment.this.startActivity(intent);
-            }
-        });
-        builder.setNegativeButton(getView().getContext().getResources().getText(R.string.global_cancel), new DialogInterface.OnClickListener() { // from class: com.easyfitness.fonte.FontesFragment.3
-            @Override // android.content.DialogInterface.OnClickListener
-            public void onClick(DialogInterface dialogInterface, int i) {
-            }
-        });
-        builder.show();
+        com.easyfitness.utils.TextInputDialog.show(requireContext(), getString(R.string.ShareTitle),
+                getString(R.string.ShareInstruction), getString(R.string.share_text_hint), str, true,
+                getString(R.string.ShareText), null,
+                text -> {
+                    Intent intent = new Intent(Intent.ACTION_SEND);
+                    intent.putExtra(Intent.EXTRA_TEXT, text);
+                    intent.setType("text/plain");
+                    startActivity(Intent.createChooser(intent, getString(R.string.ShareTitle)));
+                    return null;
+                }, null);
         return true;
     }
 
@@ -782,7 +757,7 @@ public class FontesFragment extends Fragment {
         }
         if (lastExerciseRecord.getType() == 1) {
             Cardio cardio = (Cardio) lastExerciseRecord;
-            this.distanceEdit.setText(String.valueOf(cardio.getDistance()));
+            this.distanceEdit.setText(com.easyfitness.utils.Units.formatDistance(getContext(), cardio.getDistance()));
             this.durationEdit.setText(DateConverter.durationToHoursMinutesStr(cardio.getDuration()));
         }
     }
@@ -838,7 +813,7 @@ public class FontesFragment extends Fragment {
                 this.repetitionEdit.setText("10");
                 this.poidsEdit.setText("50");
                 this.distanceEdit.setText("1");
-                this.durationEdit.setText("10:00");
+                this.durationEdit.setText("00:10");
                 setCurrentMachine("");
                 changeExerciseTypeUI(0, true);
             }
@@ -860,8 +835,7 @@ public class FontesFragment extends Fragment {
     private void changeExerciseTypeUI(int i, boolean z) {
         showExerciseTypeSelector(z);
         if (i == 1) {
-            this.cardioSelector.setBackgroundColor(getResources().getColor(R.color.background_odd));
-            this.bodybuildingSelector.setBackgroundColor(getResources().getColor(R.color.background));
+            this.exerciseTypeToggle.check(R.id.cardioSelection);
             this.bodyBuildingLayout.setVisibility(8);
             this.cardioLayout.setVisibility(0);
             this.restTimeLayout.setVisibility(8);
@@ -869,8 +843,7 @@ public class FontesFragment extends Fragment {
             this.selectedType = 1;
             return;
         }
-        this.cardioSelector.setBackgroundColor(getResources().getColor(R.color.background));
-        this.bodybuildingSelector.setBackgroundColor(getResources().getColor(R.color.background_odd));
+        this.exerciseTypeToggle.check(R.id.bodyBuildingSelection);
         this.bodyBuildingLayout.setVisibility(0);
         this.restTimeLayout.setVisibility(0);
         this.cardioLayout.setVisibility(8);
@@ -887,14 +860,19 @@ public class FontesFragment extends Fragment {
 
     public void restoreSharedParams() {
         SharedPreferences preferences = getActivity().getPreferences(0);
-        this.restTimeEdit.setText(preferences.getString("restTime", ""));
+        String rest = preferences.getString("restTime", "");
+        if (rest.isEmpty()) {
+            rest = androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext())
+                    .getString(com.easyfitness.SettingsFragment.PREF_REST_DEFAULT, "60");
+        }
+        this.restTimeEdit.setText(rest);
         this.restTimeCheck.setChecked(preferences.getBoolean("restCheck", true));
         if (preferences.getBoolean("showDetails", false)) {
             this.detailsLayout.setVisibility(0);
         } else {
             this.detailsLayout.setVisibility(8);
         }
-        this.detailsExpandArrow.setImageResource(preferences.getBoolean("showDetails", false) ? R.drawable.baseline_keyboard_arrow_up_black_36 : R.drawable.baseline_keyboard_arrow_down_black_36);
+        this.detailsExpandArrow.setImageResource(preferences.getBoolean("showDetails", false) ? R.drawable.ic_m3_expand_less : R.drawable.ic_m3_expand_more);
     }
 
     @Override // androidx.fragment.app.Fragment

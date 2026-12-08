@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press on the launcher icon. Handled in MainActivity.handleShortcut(). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_workout"
+        android:shortcutId="workout"
+        android:shortcutLongLabel="@string/shortcut_workout_long"
+        android:shortcutShortLabel="@string/shortcut_workout_short">
+        <intent
+            android:action="com.utsanjan.fitrack.action.WORKOUT"
+            android:targetClass="com.easyfitness.MainActivity"
+            android:targetPackage="com.utsanjan.fitrack" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_weight"
+        android:shortcutId="weight"
+        android:shortcutLongLabel="@string/shortcut_weight_long"
+        android:shortcutShortLabel="@string/shortcut_weight_short">
+        <intent
+            android:action="com.utsanjan.fitrack.action.WEIGHT"
+            android:targetClass="com.easyfitness.MainActivity"
+            android:targetPackage="com.utsanjan.fitrack" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_stopwatch"
+        android:shortcutId="stopwatch"
+        android:shortcutLongLabel="@string/shortcut_stopwatch_long"
+        android:shortcutShortLabel="@string/shortcut_stopwatch_short">
+        <intent
+            android:action="com.utsanjan.fitrack.action.STOPWATCH"
+            android:targetClass="com.easyfitness.MainActivity"
+            android:targetPackage="com.utsanjan.fitrack" />
+    </shortcut>
+</shortcuts>

@@ -80,7 +80,9 @@ public class EditableInputView extends RelativeLayout implements DatePickerDialo
             try {
                 this.valueTextView.setText(obtainStyledAttributes.getString(2));
                 this.valueTextView.setGravity(obtainStyledAttributes.getInt(1, 0));
-                this.valueTextView.setTextSize(0, obtainStyledAttributes.getDimension(0, 0.0f));
+                if (obtainStyledAttributes.hasValue(0)) {
+                    this.valueTextView.setTextSize(0, obtainStyledAttributes.getDimension(0, 0.0f));
+                }
                 this.valueTextView.setMaxLines(obtainStyledAttributes.getInt(3, 1));
                 this.valueTextView.setLines(obtainStyledAttributes.getInt(4, 1));
                 int i = obtainStyledAttributes.getInt(5, 8194);
@@ -128,17 +130,23 @@ public class EditableInputView extends RelativeLayout implements DatePickerDialo
             calendar.setTime(DateConverter.localDateStrToDate(getText(), getContext()));
             int i = calendar.get(5);
             int i2 = calendar.get(2);
-            new DatePickerDialog(getContext(), this, calendar.get(1), i2, i).show();
+            com.easyfitness.utils.M3Pickers.showDate(getContext(), calendar, this);
             return;
         }
-        final EditText editText = new EditText(context);
+        com.google.android.material.textfield.TextInputLayout inputLayout =
+            new com.google.android.material.textfield.TextInputLayout(context, null,
+                com.google.android.material.R.attr.textInputOutlinedStyle);
+        final com.google.android.material.textfield.TextInputEditText editText =
+            new com.google.android.material.textfield.TextInputEditText(inputLayout.getContext());
         editText.setText(getText());
         editText.setInputType(this.textViewInputType);
+        editText.setSelectAllOnFocus(true);
+        inputLayout.addView(editText, new LinearLayout.LayoutParams(-1, -2));
         editText.requestFocus();
-        LinearLayout linearLayout = new LinearLayout(context.getApplicationContext());
+        LinearLayout linearLayout = new LinearLayout(context);
         linearLayout.setOrientation(1);
-        linearLayout.addView(editText);
-        AppDialog confirmClickListener = new AppDialog(context, 0).setTitleText(getContext().getString(R.string.edit_value)).setConfirmClickListener(new AppDialog.OnSweetClickListener() { // from class: com.easyfitness.utils.EditableInputView.-$$Lambda$EditableInputView$wDaPcjTU8CWNT2t45z-9S8IEhgA
+        linearLayout.addView(inputLayout, new LinearLayout.LayoutParams(-1, -2));
+        AppDialog confirmClickListener = new AppDialog(context, 0).setTitleText(getContext().getString(R.string.edit_value)).setCancelText(getContext().getString(R.string.global_cancel)).setConfirmClickListener(new AppDialog.OnSweetClickListener() {
             @Override // com.easyfitness.utils.AppDialog.OnSweetClickListener
             public final void onClick(AppDialog sweetAlertDialog) {
                 EditableInputView.this.lambda$editDialog$2$EditableInputView(editText, sweetAlertDialog);

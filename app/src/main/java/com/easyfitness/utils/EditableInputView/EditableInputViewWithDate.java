@@ -2,118 +2,116 @@ package com.easyfitness.utils.EditableInputView;
 
 import android.app.DatePickerDialog;
 import android.content.Context;
+import android.text.InputType;
 import android.util.AttributeSet;
-import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.DatePicker;
-import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.TextView;
-import com.easyfitness.utils.AppDialog;
 import com.easyfitness.R;
+import com.easyfitness.utils.AppDialog;
 import com.easyfitness.utils.DateConverter;
+import com.easyfitness.utils.M3Pickers;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import java.util.Calendar;
 import java.util.Date;
 
-/* loaded from: classes.dex */
+/**
+ * A value that is recorded with a date (weight, body fat, ...). Its dialog asks for both;
+ * nothing is saved until the user confirms.
+ */
 public class EditableInputViewWithDate extends EditableInputView implements DatePickerDialog.OnDateSetListener {
     private Date date;
-    private TextView dateEditView;
-
-    private EditableInputViewWithDate getEditableInputViewWithDate() {
-        return this;
-    }
+    private TextInputEditText dialogDateField;
 
     public EditableInputViewWithDate(Context context) {
         super(context);
-        this.dateEditView = null;
         init(context, null);
     }
 
     public EditableInputViewWithDate(Context context, AttributeSet attributeSet) {
         super(context, attributeSet);
-        this.dateEditView = null;
         init(context, attributeSet);
     }
 
     public EditableInputViewWithDate(Context context, AttributeSet attributeSet, int i) {
         super(context, attributeSet, i);
-        this.dateEditView = null;
         init(context, attributeSet);
     }
 
-    @Override // com.easyfitness.utils.EditableInputView.EditableInputView, android.app.DatePickerDialog.OnDateSetListener
-    public void onDateSet(DatePicker datePicker, int i, int i2, int i3) {
-        Date dateToDate = DateConverter.dateToDate(i, i2, i3);
-        this.date = dateToDate;
-        TextView textView = this.dateEditView;
-        if (textView != null) {
-            textView.setText(DateConverter.dateToLocalDateStr(dateToDate, getContext()));
-        }
-        if (this.mConfirmClickListener != null) {
-            this.mConfirmClickListener.onTextChanged(this);
+    /** Date chosen in the picker: only updates the dialog; the value is saved on confirm. */
+    @Override
+    public void onDateSet(DatePicker datePicker, int year, int month, int day) {
+        this.date = DateConverter.dateToDate(year, month, day);
+        if (this.dialogDateField != null) {
+            this.dialogDateField.setText(DateConverter.dateToLocalDateStr(this.date, getContext()));
         }
     }
 
-    @Override // com.easyfitness.utils.EditableInputView.EditableInputView
+    private TextInputLayout outlinedField(Context context, CharSequence hint) {
+        TextInputLayout layout = new TextInputLayout(context, null, com.google.android.material.R.attr.textInputOutlinedStyle);
+        layout.setHint(hint);
+        return layout;
+    }
+
+    @Override
     protected void editDialog(Context context) {
-        final TextView textView = new TextView(getContext());
-        Date newDate = DateConverter.getNewDate();
-        this.date = newDate;
-        textView.setText(DateConverter.dateToLocalDateStr(newDate, getContext()));
-        textView.setTextSize(2, 16.0f);
-        textView.setGravity(17);
-        textView.setOnClickListener(new View.OnClickListener() { // from class: com.easyfitness.utils.EditableInputView.-$$Lambda$EditableInputViewWithDate$9Vpi1pkLX-RpTr8h4q-Ow7jH6QQ
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                EditableInputViewWithDate.this.lambda$editDialog$0$EditableInputViewWithDate(textView, view);
-            }
-        });
-        final EditText editText = new EditText(getContext());
-        if (getText().contentEquals("-")) {
-            editText.setText("");
-            editText.setHint("Enter date and value here");
-        } else {
-            editText.setText(getText());
-        }
-        editText.setInputType(8194);
-        editText.setGravity(17);
-        editText.requestFocus();
-        editText.selectAll();
-        LinearLayout linearLayout = new LinearLayout(getContext().getApplicationContext());
-        linearLayout.setOrientation(1);
-        linearLayout.addView(textView);
-        linearLayout.addView(editText);
-        AppDialog confirmClickListener = new AppDialog(getContext(), 0).setTitleText(getContext().getString(R.string.edit_value)).showCancelButton(true).setCancelText(getContext().getString(R.string.global_cancel)).setConfirmText(getContext().getString(R.string.AddLabel)).setConfirmClickListener(new AppDialog.OnSweetClickListener() { // from class: com.easyfitness.utils.EditableInputView.-$$Lambda$EditableInputViewWithDate$ic83krMNv4-MM1Vh4L_NlwPlW6w
-            @Override // com.easyfitness.utils.AppDialog.OnSweetClickListener
-            public final void onClick(AppDialog sweetAlertDialog) {
-                EditableInputViewWithDate.this.lambda$editDialog$1$EditableInputViewWithDate(editText, sweetAlertDialog);
-            }
-        });
-        confirmClickListener.setCustomView(linearLayout);
-        confirmClickListener.show();
-    }
+        this.date = DateConverter.getNewDate();
+        int gap = (int) (12 * context.getResources().getDisplayMetrics().density);
 
-    public /* synthetic */ void lambda$editDialog$0$EditableInputViewWithDate(TextView textView, View view) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(DateConverter.getNewDate());
-        int i = calendar.get(5);
-        int i2 = calendar.get(2);
-        DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(), getEditableInputViewWithDate(), calendar.get(1), i2, i);
-        this.dateEditView = textView;
-        datePickerDialog.show();
-    }
+        TextInputLayout dateLayout = outlinedField(context, context.getString(R.string.DateLabel));
+        dateLayout.setStartIconDrawable(R.drawable.ic_m3_event);
+        TextInputEditText dateField = new TextInputEditText(dateLayout.getContext());
+        dateField.setText(DateConverter.dateToLocalDateStr(this.date, context));
+        dateField.setFocusable(false);
+        dateField.setCursorVisible(false);
+        dateField.setInputType(InputType.TYPE_NULL);
+        dateLayout.addView(dateField, new LinearLayout.LayoutParams(-1, -2));
+        Runnable pickDate = () -> {
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(this.date);
+            M3Pickers.showDate(getContext(), calendar, this);
+        };
+        dateField.setOnClickListener(v -> pickDate.run());
+        dateLayout.setStartIconOnClickListener(v -> pickDate.run());
+        this.dialogDateField = dateField;
 
-    public /* synthetic */ void lambda$editDialog$1$EditableInputViewWithDate(EditText editText, AppDialog sweetAlertDialog) {
-        InputMethodManager inputMethodManager = (InputMethodManager) getContext().getSystemService("input_method");
-        if (inputMethodManager != null) {
-            inputMethodManager.hideSoftInputFromWindow(editText.getWindowToken(), 0);
-        }
-        setText(editText.getText().toString());
-        if (this.mConfirmClickListener != null) {
-            this.mConfirmClickListener.onTextChanged(this);
-        }
-        sweetAlertDialog.dismissWithAnimation();
+        CharSequence label = getContentDescription();
+        TextInputLayout valueLayout = outlinedField(context, label != null ? label : context.getString(R.string.edit_value));
+        final TextInputEditText valueField = new TextInputEditText(valueLayout.getContext());
+        String current = getText().trim();
+        valueField.setText(current.equals("-") ? "" : current);
+        valueField.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        valueField.setSelectAllOnFocus(true);
+        valueLayout.addView(valueField, new LinearLayout.LayoutParams(-1, -2));
+
+        LinearLayout content = new LinearLayout(context);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.addView(dateLayout, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams valueParams = new LinearLayout.LayoutParams(-1, -2);
+        valueParams.topMargin = gap;
+        content.addView(valueLayout, valueParams);
+
+        AppDialog dialog = new AppDialog(context, 0)
+                .setTitleText(label != null ? label : context.getString(R.string.edit_value))
+                .setCancelText(context.getString(R.string.global_cancel))
+                .setConfirmText(context.getString(R.string.AddLabel))
+                .setConfirmClickListener(d -> {
+                    String value = valueField.getText() == null ? "" : valueField.getText().toString().trim();
+                    if (value.isEmpty()) {
+                        valueLayout.setError(context.getString(R.string.value_missing));
+                        return;
+                    }
+                    InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+                    if (imm != null) imm.hideSoftInputFromWindow(valueField.getWindowToken(), 0);
+                    setText(value);
+                    if (this.mConfirmClickListener != null) this.mConfirmClickListener.onTextChanged(this);
+                    this.dialogDateField = null;
+                    d.dismiss();
+                });
+        dialog.setCustomView(content);
+        dialog.show();
+        valueField.requestFocus();
     }
 
     public Date getDate() {

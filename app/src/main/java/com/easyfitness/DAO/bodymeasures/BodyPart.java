@@ -112,7 +112,7 @@ public class BodyPart {
             case 18:
                 return R.string.behind;
             case 19:
-                return R.string.weightLabel;
+                return R.string.body_weight;
             case 20:
                 return R.string.fatLabel;
             case 21:

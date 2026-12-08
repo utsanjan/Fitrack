@@ -30,6 +30,18 @@ public class CropImageActivity extends AppCompatActivity implements CropImageVie
     public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
         setContentView(R.layout.crop_image_activity);
+        // The app theme has no window action bar: host the crop/rotate menu in our own M3 toolbar.
+        final android.view.View toolbar = findViewById(R.id.cropToolbar);
+        setSupportActionBar((androidx.appcompat.widget.Toolbar) toolbar);
+        final int toolbarHeight = getResources().getDimensionPixelSize(R.dimen.app_bar_height);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.cropRoot), (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            toolbar.setPadding(bars.left, bars.top, bars.right, 0);
+            toolbar.setMinimumHeight(toolbarHeight + bars.top);
+            v.setPadding(0, 0, 0, bars.bottom);
+            return insets;
+        });
         this.mCropImageView = (CropImageView) findViewById(R.id.cropImageView);
         Bundle bundleExtra = getIntent().getBundleExtra(CropImage.CROP_IMAGE_EXTRA_BUNDLE);
         this.mCropImageUri = (Uri) bundleExtra.getParcelable(CropImage.CROP_IMAGE_EXTRA_SOURCE);

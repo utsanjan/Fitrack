@@ -1,7 +1,9 @@
 package com.easyfitness.DAO;
 
 import android.content.Context;
-import android.os.Environment;
+import android.net.Uri;
+import android.util.Log;
+import androidx.documentfile.provider.DocumentFile;
 import com.csvreader.CsvReader;
 import com.csvreader.CsvWriter;
 import com.easyfitness.DAO.bodymeasures.BodyMeasure;
@@ -10,7 +12,8 @@ import com.easyfitness.DAO.bodymeasures.DAOBodyMeasure;
 import com.easyfitness.DAO.cardio.DAOOldCardio;
 import com.easyfitness.utils.DateConverter;
 import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.text.DateFormat;
@@ -32,31 +35,42 @@ public class CVSManager {
         this.mContext = context;
     }
 
-    public boolean exportDatabase(Profile profile) {
-        DateFormat.getDateInstance(3, Locale.getDefault());
-        if (!"mounted".equals(Environment.getExternalStorageState())) {
-            return false;
-        }
-        File externalStoragePublicDirectory = Environment.getExternalStoragePublicDirectory("/FastnFitness/export/" + new SimpleDateFormat("yyyy_MM_dd_H_m_s_").format(new Date()) + profile.getName());
-        if (!externalStoragePublicDirectory.exists()) {
-            externalStoragePublicDirectory.mkdirs();
-        }
-        try {
-            exportFontes(externalStoragePublicDirectory, profile);
-            exportCardio(externalStoragePublicDirectory, profile);
-            exportProfileWeight(externalStoragePublicDirectory, profile);
-            exportBodyMeasures(externalStoragePublicDirectory, profile);
-            exportExercise(externalStoragePublicDirectory, profile);
-            return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
+    /** Timestamp shared by every file of one export. */
+    private String stamp = new SimpleDateFormat("yyyy_MM_dd_H_m_s", Locale.US).format(new Date());
+
+    private static String safeName(Profile profile) {
+        return profile.getName().replaceAll("[\\\\/:*?\"<>|]", "_");
     }
 
-    public boolean exportFontes(File file, Profile profile) {
+    private CsvWriter newWriter(DocumentFile dir, String fileName) throws IOException {
+        DocumentFile file = dir.createFile("text/csv", fileName);
+        if (file == null) throw new IOException("Cannot create " + fileName);
+        OutputStream out = this.mContext.getContentResolver().openOutputStream(file.getUri());
+        if (out == null) throw new IOException("Cannot open " + fileName);
+        return new CsvWriter(out, ',', Charset.forName("UTF-8"));
+    }
+
+    /**
+     * Exports the profile into a new sub-folder of a folder the user picked with the system picker
+     * (ACTION_OPEN_DOCUMENT_TREE). Returns the name of the created folder, or null on failure.
+     */
+    public String exportDatabase(Profile profile, Uri treeUri) {
+        this.stamp = new SimpleDateFormat("yyyy_MM_dd_H_m_s", Locale.US).format(new Date());
+        DocumentFile tree = DocumentFile.fromTreeUri(this.mContext, treeUri);
+        if (tree == null || !tree.canWrite()) return null;
+        String folderName = "Fitrack_" + this.stamp + "_" + safeName(profile);
+        DocumentFile dir = tree.createDirectory(folderName);
+        if (dir == null) return null;
+        boolean ok = exportFontes(dir, profile)
+                & exportCardio(dir, profile)
+                & exportBodyMeasures(dir, profile)
+                & exportExercise(dir, profile);
+        return ok ? folderName : null;
+    }
+
+    public boolean exportFontes(DocumentFile dir, Profile profile) {
         try {
-            CsvWriter csvWriter = new CsvWriter(file.getPath() + "/EF_" + profile.getName() + "_BodyBuilding_" + new SimpleDateFormat("yyyy_MM_dd_H_m_s").format(new Date()) + ".csv", ',', Charset.forName("UTF-8"));
+            CsvWriter csvWriter = newWriter(dir, "EF_" + safeName(profile) + "_BodyBuilding_" + this.stamp + ".csv");
             DAOFonte dAOFonte = new DAOFonte(this.mContext);
             dAOFonte.open();
             List<Fonte> allBodyBuildingRecordsByProfileArray = dAOFonte.getAllBodyBuildingRecordsByProfileArray(profile);
@@ -74,7 +88,7 @@ public class CVSManager {
             for (int i = 0; i < allBodyBuildingRecordsByProfileArray.size(); i++) {
                 csvWriter.write(DAORecord.TABLE_NAME);
                 csvWriter.write(Long.toString(allBodyBuildingRecordsByProfileArray.get(i).getId()));
-                csvWriter.write(new SimpleDateFormat(DAOUtils.DATE_FORMAT).format(allBodyBuildingRecordsByProfileArray.get(i).getDate()));
+                csvWriter.write(DateConverter.dateToDBDateStr(allBodyBuildingRecordsByProfileArray.get(i).getDate()));
                 csvWriter.write(allBodyBuildingRecordsByProfileArray.get(i).getExercise());
                 csvWriter.write(Float.toString(allBodyBuildingRecordsByProfileArray.get(i).getPoids()));
                 csvWriter.write(Integer.toString(allBodyBuildingRecordsByProfileArray.get(i).getRepetition()));
@@ -101,9 +115,9 @@ public class CVSManager {
         }
     }
 
-    public boolean exportProfileWeight(File file, Profile profile) {
+    public boolean exportProfileWeight(DocumentFile dir, Profile profile) {
         try {
-            CsvWriter csvWriter = new CsvWriter(file.getPath() + "/EF_" + profile.getName() + "_ProfilWeight_" + new SimpleDateFormat("yyyy_MM_dd_H_m_s").format(new Date()) + ".csv", ',', Charset.forName("UTF-8"));
+            CsvWriter csvWriter = newWriter(dir, "EF_" + safeName(profile) + "_ProfilWeight_" + this.stamp + ".csv");
             DAOWeight dAOWeight = new DAOWeight(this.mContext);
             dAOWeight.open();
             List<ProfileWeight> weightList = dAOWeight.getWeightList(profile);
@@ -116,7 +130,7 @@ public class CVSManager {
                 csvWriter.write(DAOWeight.TABLE_NAME);
                 csvWriter.write(Long.toString(weightList.get(i).getId()));
                 csvWriter.write(Float.toString(weightList.get(i).getWeight()));
-                csvWriter.write(new SimpleDateFormat(DAOUtils.DATE_FORMAT).format(weightList.get(i).getDate()));
+                csvWriter.write(DateConverter.dateToDBDateStr(weightList.get(i).getDate()));
                 csvWriter.endRecord();
             }
             csvWriter.close();
@@ -128,9 +142,9 @@ public class CVSManager {
         }
     }
 
-    public boolean exportBodyMeasures(File file, Profile profile) {
+    public boolean exportBodyMeasures(DocumentFile dir, Profile profile) {
         try {
-            CsvWriter csvWriter = new CsvWriter(file.getPath() + "/EF_" + profile.getName() + "_BodyMeasures_" + new SimpleDateFormat("yyyy_MM_dd_H_m_s").format(new Date()) + ".csv", ',', Charset.forName("UTF-8"));
+            CsvWriter csvWriter = newWriter(dir, "EF_" + safeName(profile) + "_BodyMeasures_" + this.stamp + ".csv");
             DAOBodyMeasure dAOBodyMeasure = new DAOBodyMeasure(this.mContext);
             dAOBodyMeasure.open();
             List<BodyMeasure> bodyMeasuresList = dAOBodyMeasure.getBodyMeasuresList(profile);
@@ -161,9 +175,9 @@ public class CVSManager {
         }
     }
 
-    public boolean exportCardio(File file, Profile profile) {
+    public boolean exportCardio(DocumentFile dir, Profile profile) {
         try {
-            CsvWriter csvWriter = new CsvWriter(file.getPath() + "/EF_" + profile.getName() + "_Cardio_" + new SimpleDateFormat("yyyy_MM_dd_H_m_s").format(new Date()) + ".csv", ',', Charset.forName("UTF-8"));
+            CsvWriter csvWriter = newWriter(dir, "EF_" + safeName(profile) + "_Cardio_" + this.stamp + ".csv");
             DAOCardio dAOCardio = new DAOCardio(this.mContext);
             dAOCardio.open();
             List<Cardio> allCardioRecordsByProfile = dAOCardio.getAllCardioRecordsByProfile(profile);
@@ -179,7 +193,7 @@ public class CVSManager {
             for (int i = 0; i < allCardioRecordsByProfile.size(); i++) {
                 csvWriter.write(DAORecord.TABLE_NAME);
                 csvWriter.write(Long.toString(allCardioRecordsByProfile.get(i).getId()));
-                csvWriter.write(new SimpleDateFormat(DAOUtils.DATE_FORMAT).format(allCardioRecordsByProfile.get(i).getDate()));
+                csvWriter.write(DateConverter.dateToDBDateStr(allCardioRecordsByProfile.get(i).getDate()));
                 csvWriter.write(allCardioRecordsByProfile.get(i).getTime());
                 csvWriter.write(allCardioRecordsByProfile.get(i).getExercise());
                 csvWriter.write(Long.toString(allCardioRecordsByProfile.get(i).getDuration()));
@@ -200,9 +214,9 @@ public class CVSManager {
         }
     }
 
-    public boolean exportExercise(File file, Profile profile) {
+    public boolean exportExercise(DocumentFile dir, Profile profile) {
         try {
-            CsvWriter csvWriter = new CsvWriter(file.getPath() + "/EF_" + profile.getName() + "_Exercises_" + new SimpleDateFormat("yyyy_MM_dd_H_m_s").format(new Date()) + ".csv", ',', Charset.forName("UTF-8"));
+            CsvWriter csvWriter = newWriter(dir, "EF_" + safeName(profile) + "_Exercises_" + this.stamp + ".csv");
             DAOMachine dAOMachine = new DAOMachine(this.mContext);
             dAOMachine.open();
             ArrayList<Machine> allMachinesArray = dAOMachine.getAllMachinesArray();
@@ -233,104 +247,158 @@ public class CVSManager {
         }
     }
 
-    /* JADX WARN: Failed to restore switch over string. Please report as a decompilation issue */
-    public boolean importDatabase(String str, Profile profile) {
-        try {
-            CsvReader csvReader = new CsvReader(str, ',', Charset.forName("UTF-8"));
-            csvReader.readHeaders();
-            boolean z = true;
-            while (csvReader.readRecord()) {
-                String str2 = csvReader.get(TABLE_HEAD);
-                char c = 65535;
-                switch (str2.hashCode()) {
-                    case 622940183:
-                        if (str2.equals(DAOOldCardio.TABLE_NAME)) {
-                            c = 1;
-                            break;
-                        }
-                        break;
-                    case 721653022:
-                        if (str2.equals(DAORecord.TABLE_NAME)) {
-                            c = 0;
-                            break;
-                        }
-                        break;
-                    case 1010731549:
-                        if (str2.equals(DAOProfil.TABLE_NAME)) {
-                            c = 3;
-                            break;
-                        }
-                        break;
-                    case 1198952025:
-                        if (str2.equals(DAOWeight.TABLE_NAME)) {
-                            c = 2;
-                            break;
-                        }
-                        break;
-                    case 1467554989:
-                        if (str2.equals(DAOMachine.TABLE_NAME)) {
-                            c = 4;
-                            break;
-                        }
-                        break;
-                }
-                if (c == 0) {
-                    DAOFonte dAOFonte = new DAOFonte(this.mContext);
-                    DAOCardio dAOCardio = new DAOCardio(this.mContext);
-                    DAOMachine dAOMachine = new DAOMachine(this.mContext);
-                    dAOFonte.open();
+    /** Outcome of an import: rows added, and rows skipped because they were already there. */
+    public static final class ImportResult {
+        public int imported;
+        public int duplicates;
+    }
+
+    private static final int ROW_IMPORTED = 1;
+    private static final int ROW_DUPLICATE = 0;
+    private static final int ROW_IGNORED = -1;
+
+    /**
+     * Imports CSV files exported by the app (any of its files, in any order).
+     * Exercise files are read first so that records can find their exercise's type.
+     * Rows already in the database are skipped, so importing the same files twice is harmless.
+     * Returns null if nothing could be read.
+     */
+    public ImportResult importDatabase(List<Uri> uris, Profile profile) {
+        ImportResult result = new ImportResult();
+        boolean anyRead = false;
+        for (int pass = 0; pass < 2; pass++) {
+            for (Uri uri : uris) {
+                try (InputStream in = this.mContext.getContentResolver().openInputStream(uri)) {
+                    if (in == null) continue;
+                    CsvReader csvReader = new CsvReader(in, ',', Charset.forName("UTF-8"));
                     try {
-                        Date parse = new SimpleDateFormat(DAOUtils.DATE_FORMAT).parse(csvReader.get("date"));
-                        String str3 = csvReader.get(DAORecord.EXERCISE);
-                        if (dAOMachine.getMachine(str3).getType() == 0) {
-                            dAOFonte.addBodyBuildingRecord(parse, str3, Integer.valueOf(csvReader.get(DAORecord.SERIE)).intValue(), Integer.valueOf(csvReader.get(DAORecord.REPETITION)).intValue(), Float.valueOf(csvReader.get("poids")).floatValue(), profile, !csvReader.get("unit").isEmpty() ? Integer.valueOf(csvReader.get("unit")).intValue() : 0, csvReader.get("notes"), csvReader.get(DAORecord.TIME));
-                            dAOFonte.close();
-                        } else {
-                            dAOCardio.addCardioRecord(parse, csvReader.get(DAORecord.TIME), csvReader.get(DAORecord.EXERCISE), Float.valueOf(csvReader.get("distance")).floatValue(), Integer.valueOf(csvReader.get("duration")).intValue(), profile);
-                            dAOCardio.close();
+                        if (!csvReader.readHeaders()) continue;
+                        anyRead = true;
+                        while (csvReader.readRecord()) {
+                            String table = csvReader.get(TABLE_HEAD);
+                            boolean isMachine = DAOMachine.TABLE_NAME.equals(table);
+                            if ((pass == 0) != isMachine) continue;
+                            try {
+                                int outcome = importRow(csvReader, table, profile);
+                                if (outcome == ROW_IMPORTED) result.imported++;
+                                else if (outcome == ROW_DUPLICATE) result.duplicates++;
+                            } catch (Exception e) {
+                                Log.w("CVSManager", "Skipping bad row in " + uri, e);
+                            }
                         }
-                    } catch (ParseException e) {
-                        e.printStackTrace();
-                        z = false;
+                    } finally {
+                        csvReader.close();
                     }
-                } else if (c == 1) {
-                    DAOCardio dAOCardio2 = new DAOCardio(this.mContext);
-                    dAOCardio2.open();
-                    try {
-                        dAOCardio2.addCardioRecord(new SimpleDateFormat(DAOUtils.DATE_FORMAT).parse(csvReader.get("date")), "", csvReader.get(DAOOldCardio.EXERCICE), Float.valueOf(csvReader.get("distance")).floatValue(), Integer.valueOf(csvReader.get("duration")).intValue(), profile);
-                        dAOCardio2.close();
-                    } catch (ParseException e2) {
-                        e2.printStackTrace();
-                        z = false;
-                    }
-                } else if (c == 2) {
-                    DAOWeight dAOWeight = new DAOWeight(this.mContext);
-                    dAOWeight.open();
-                    try {
-                        dAOWeight.addWeight(new SimpleDateFormat(DAOUtils.DATE_FORMAT).parse(csvReader.get("date")), Float.valueOf(csvReader.get("poids")).floatValue(), profile);
-                    } catch (ParseException e4) {
-                        e4.printStackTrace();
-                        z = false;
-                    }
-                } else if (c == 4) {
-                    DAOMachine dAOMachine2 = new DAOMachine(this.mContext);
-                    String str4 = csvReader.get("name");
-                    String str5 = csvReader.get(DAOMachine.DESCRIPTION);
-                    int intValue = Integer.valueOf(csvReader.get("type")).intValue();
-                    boolean booleanValue = Boolean.valueOf(csvReader.get(DAOMachine.FAVORITES)).booleanValue();
-                    if (dAOMachine2.getMachine(str4) == null) {
-                        dAOMachine2.addMachine(str4, str5, intValue, "", booleanValue);
-                    }
+                } catch (IOException | RuntimeException e) {
+                    Log.w("CVSManager", "Cannot read " + uri, e);
                 }
             }
-            csvReader.close();
-            return z;
-        } catch (FileNotFoundException e5) {
-            e5.printStackTrace();
-            return false;
-        } catch (IOException e6) {
-            e6.printStackTrace();
-            return false;
         }
+        return anyRead ? result : null;
+    }
+
+    private boolean exists(String sql, String... args) {
+        try (android.database.Cursor c = DatabaseHelper.getInstance(this.mContext).getReadableDatabase().rawQuery(sql, args)) {
+            return c.moveToFirst() && c.getInt(0) > 0;
+        }
+    }
+
+    private boolean measureExists(Date date, int bodyPart, float value, long profileId) {
+        return exists("SELECT COUNT(*) FROM " + DAOBodyMeasure.TABLE_NAME + " WHERE date=? AND " + DAOBodyMeasure.BODYPART_KEY
+                        + "=? AND ABS(" + DAOBodyMeasure.MEASURE + "-?)<0.001 AND profil_id=?",
+                DateConverter.dateToDBDateStr(date), String.valueOf(bodyPart), String.valueOf(value), String.valueOf(profileId));
+    }
+
+    private boolean cardioExists(Date date, String exercise, float distance, long duration, Profile profile) {
+        return exists("SELECT COUNT(*) FROM " + DAORecord.TABLE_NAME + " WHERE date=? AND machine=? AND profil_id=?"
+                        + " AND ABS(IFNULL(distance,0)-?)<0.001 AND CAST(IFNULL(duration,0) AS INTEGER)=?",
+                DateConverter.dateToDBDateStr(date), exercise, String.valueOf(profile.getId()),
+                String.valueOf(distance), String.valueOf(duration));
+    }
+
+    private int importRow(CsvReader csv, String table, Profile profile) throws IOException, ParseException {
+        // Dates are stored as GMT midnight (see DateConverter): parse them the same way.
+        SimpleDateFormat dbDate = new SimpleDateFormat(DAOUtils.DATE_FORMAT, Locale.US);
+        dbDate.setTimeZone(java.util.TimeZone.getTimeZone("GMT"));
+        if (DAORecord.TABLE_NAME.equals(table)) {
+            Date date = dbDate.parse(csv.get("date"));
+            String exercise = csv.get(DAORecord.EXERCISE);
+            DAOMachine daoMachine = new DAOMachine(this.mContext);
+            Machine machine = daoMachine.getMachine(exercise);
+            boolean cardio = machine != null ? machine.getType() != 0 : csv.getIndex("distance") >= 0;
+            if (!cardio) {
+                int sets = Integer.parseInt(csv.get(DAORecord.SERIE));
+                int reps = Integer.parseInt(csv.get(DAORecord.REPETITION));
+                float weight = Float.parseFloat(csv.get("poids"));
+                if (exists("SELECT COUNT(*) FROM " + DAORecord.TABLE_NAME + " WHERE date=? AND machine=? AND profil_id=?"
+                                + " AND serie=? AND repetition=? AND ABS(poids-?)<0.001",
+                        DateConverter.dateToDBDateStr(date), exercise, String.valueOf(profile.getId()),
+                        String.valueOf(sets), String.valueOf(reps), String.valueOf(weight))) {
+                    return ROW_DUPLICATE;
+                }
+                DAOFonte daoFonte = new DAOFonte(this.mContext);
+                daoFonte.open();
+                String unit = csv.get("unit");
+                daoFonte.addBodyBuildingRecord(date, exercise, sets, reps, weight, profile,
+                        unit.isEmpty() ? 0 : Integer.parseInt(unit), csv.get("notes"), csv.get(DAORecord.TIME));
+                daoFonte.close();
+            } else {
+                float distance = Float.parseFloat(csv.get("distance"));
+                long duration = Long.parseLong(csv.get("duration"));
+                if (cardioExists(date, exercise, distance, duration, profile)) return ROW_DUPLICATE;
+                DAOCardio daoCardio = new DAOCardio(this.mContext);
+                daoCardio.open();
+                daoCardio.addCardioRecord(date, csv.get(DAORecord.TIME), exercise, distance, duration, profile);
+                daoCardio.close();
+            }
+            return ROW_IMPORTED;
+        } else if (DAOOldCardio.TABLE_NAME.equals(table)) {
+            Date date = dbDate.parse(csv.get("date"));
+            String exercise = csv.get(DAOOldCardio.EXERCICE);
+            float distance = Float.parseFloat(csv.get("distance"));
+            long duration = Long.parseLong(csv.get("duration"));
+            if (cardioExists(date, exercise, distance, duration, profile)) return ROW_DUPLICATE;
+            DAOCardio daoCardio = new DAOCardio(this.mContext);
+            daoCardio.open();
+            daoCardio.addCardioRecord(date, "", exercise, distance, duration, profile);
+            daoCardio.close();
+            return ROW_IMPORTED;
+        } else if (DAOWeight.TABLE_NAME.equals(table)) {
+            // Legacy weight table: weights now live in body measures (body part 19 = weight).
+            Date date = dbDate.parse(csv.get("date"));
+            float weight = Float.parseFloat(csv.get("poids"));
+            if (measureExists(date, 19, weight, profile.getId())) return ROW_DUPLICATE;
+            DAOBodyMeasure daoBodyMeasure = new DAOBodyMeasure(this.mContext);
+            daoBodyMeasure.open();
+            daoBodyMeasure.addBodyMeasure(date, 19, weight, profile.getId());
+            daoBodyMeasure.close();
+            return ROW_IMPORTED;
+        } else if (DAOBodyMeasure.TABLE_NAME.equals(table)) {
+            Date date = DateConverter.DBDateStrToDate(csv.get("date"));
+            int bodyPart = Integer.parseInt(csv.get(DAOBodyMeasure.BODYPART_KEY));
+            float value = Float.parseFloat(csv.get(DAOBodyMeasure.MEASURE));
+            if (measureExists(date, bodyPart, value, profile.getId())) return ROW_DUPLICATE;
+            DAOBodyMeasure daoBodyMeasure = new DAOBodyMeasure(this.mContext);
+            daoBodyMeasure.open();
+            daoBodyMeasure.addBodyMeasure(date, bodyPart, value, profile.getId());
+            daoBodyMeasure.close();
+            return ROW_IMPORTED;
+        } else if (DAOMachine.TABLE_NAME.equals(table)) {
+            DAOMachine daoMachine = new DAOMachine(this.mContext);
+            String name = csv.get("name");
+            if (daoMachine.getMachine(name) != null) return ROW_DUPLICATE;
+            daoMachine.addMachine(name, csv.get(DAOMachine.DESCRIPTION), Integer.parseInt(csv.get("type")),
+                    "", Boolean.parseBoolean(csv.get(DAOMachine.FAVORITES)));
+            String bodyParts = csv.get(DAOMachine.BODYPARTS);
+            if (!bodyParts.isEmpty()) {
+                Machine added = daoMachine.getMachine(name);
+                if (added != null) {
+                    added.setBodyParts(bodyParts);
+                    daoMachine.updateMachine(added);
+                }
+            }
+            return ROW_IMPORTED;
+        }
+        return ROW_IGNORED;
     }
 }

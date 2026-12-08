@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="crop_image_activity_no_permissions">ההרשאות הנדרשות חסרות, מבטל</string>
-    <string name="crop_image_activity_title" />
     <string name="crop_image_menu_crop">חתוך</string>
     <string name="crop_image_menu_flip">הפוך</string>
     <string name="crop_image_menu_flip_horizontally">הפוך אופקית</string>

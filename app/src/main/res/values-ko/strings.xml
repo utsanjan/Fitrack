@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="crop_image_activity_no_permissions">필수 권한이 없어서 취소합니다.</string>
-    <string name="crop_image_activity_title" />
     <string name="crop_image_menu_crop">자르기</string>
     <string name="crop_image_menu_flip">반전</string>
     <string name="crop_image_menu_flip_horizontally">좌우반전</string>

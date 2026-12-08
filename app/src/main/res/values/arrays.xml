@@ -1,49 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <array name="fonte_units">
+    <string-array name="fonte_units">
         <item>@string/KgUnitLabel</item>
         <item>@string/LbsUnitLabel</item>
-    </array>
-    <array name="fonte_unitsEnum">
+    </string-array>
+    <string-array name="fonte_unitsEnum">
         <item>0</item>
         <item>1</item>
-    </array>
-    <array name="fonte_unitsValues">
+    </string-array>
+    <string-array name="fonte_unitsValues">
         <item>test0</item>
         <item>test1</item>
-    </array>
-    <array name="graph_cardio_functions">
+    </string-array>
+    <string-array name="graph_cardio_functions">
         <item>@string/sumDistance</item>
         <item>@string/sumDuration</item>
         <item>@string/speed</item>
-    </array>
-    <array name="graph_functions">
+    </string-array>
+    <string-array name="graph_functions">
         <item>@string/maxRep1</item>
         <item>@string/maxRep5d</item>
         <item>@string/sum</item>
-    </array>
-    <array name="morphology">
+    </string-array>
+    <string-array name="morphology">
         <item>Thin</item>
         <item>Straight</item>
         <item>Bold</item>
-    </array>
-    <array name="restTimeValues">
+    </string-array>
+    <string-array name="restTimeValues">
         <item>10</item>
         <item>30</item>
         <item>60</item>
         <item>90</item>
         <item>120</item>
-    </array>
-    <array name="syncFrequencyValues">
+    </string-array>
+    <string-array name="syncFrequencyValues">
         <item>1</item>
         <item>7</item>
         <item>30</item>
         <item>0</item>
-    </array>
-    <array name="weightSpinner">
+    </string-array>
+    <string-array name="weightSpinner">
         <item>@string/weightLabel</item>
         <item>@string/fatLabel</item>
         <item>@string/musclesLabel</item>
         <item>@string/waterLabel</item>
-    </array>
+    </string-array>
+    <string-array name="theme_modes">
+        <item>@string/theme_system</item>
+        <item>@string/theme_light</item>
+        <item>@string/theme_dark</item>
+    </string-array>
+    <string-array name="theme_modes_values" translatable="false">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
+    <string-array name="rest_time_values" translatable="false">
+        <item>30</item>
+        <item>45</item>
+        <item>60</item>
+        <item>90</item>
+        <item>120</item>
+        <item>150</item>
+        <item>180</item>
+        <item>240</item>
+        <item>300</item>
+    </string-array>
+    <string-array name="height_units">
+        <item>@string/unit_cm_long</item>
+        <item>@string/unit_in_long</item>
+    </string-array>
+    <string-array name="height_units_values" translatable="false">
+        <item>cm</item>
+        <item>in</item>
+    </string-array>
+    <string-array name="distance_units">
+        <item>@string/unit_km_long</item>
+        <item>@string/unit_mi_long</item>
+    </string-array>
+    <string-array name="distance_units_values" translatable="false">
+        <item>km</item>
+        <item>mi</item>
+    </string-array>
 </resources>

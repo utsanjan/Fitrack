@@ -48,7 +48,7 @@ public class DAOBodyMeasure extends DAOBase {
         contentValues.put(MEASURE, Float.valueOf(f));
         contentValues.put("profil_id", Long.valueOf(j));
         writableDatabase.insert(TABLE_NAME, null, contentValues);
-        writableDatabase.close();
+        // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
     }
 
     private BodyMeasure getMeasure(long j) {
@@ -69,7 +69,7 @@ public class DAOBodyMeasure extends DAOBase {
             date = new Date();
         }
         BodyMeasure bodyMeasure = new BodyMeasure(this.mCursor.getLong(0), date, this.mCursor.getInt(2), this.mCursor.getFloat(3), this.mCursor.getLong(4));
-        readableDatabase.close();
+        // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
         return bodyMeasure;
     }
 

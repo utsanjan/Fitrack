@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="crop_image_activity_no_permissions">Avbryter, nødvendige tillatelser er ikke gitt</string>
-    <string name="crop_image_activity_title" />
     <string name="crop_image_menu_crop">Beskjær</string>
     <string name="crop_image_menu_flip">Vend</string>
     <string name="crop_image_menu_flip_horizontally">Vend vannrett</string>

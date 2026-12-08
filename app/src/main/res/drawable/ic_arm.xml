@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Body-part picture in theme colours: body in onSurfaceVariant, measuring line in primary. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <bitmap android:src="@drawable/bp_arm_body" android:tint="?attr/colorOnSurfaceVariant" android:gravity="fill" />
+    </item>
+</layer-list>

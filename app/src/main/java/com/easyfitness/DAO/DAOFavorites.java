@@ -28,7 +28,7 @@ public class DAOFavorites extends DAOBase {
         contentValues.put("machine_id", Long.valueOf(machine.getId()));
         contentValues.put("profil_id", Long.valueOf(profile.getId()));
         writableDatabase.insert(TABLE_NAME, null, contentValues);
-        writableDatabase.close();
+        // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
     }
 
     public void deleteFavorite(long j, Profile profile) {

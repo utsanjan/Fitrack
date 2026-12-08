@@ -15,17 +15,19 @@
         android:layout_marginBottom="@dimen/mi_baseline"
         android:adjustViewBounds="true"/>
     <TextView
-        android:textAppearance="@style/TextAppearance.AppCompat.Headline"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall"
         android:gravity="center"
         android:id="@+id/mi_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mi_baseline"
-        android:fontFamily="sans-serif-medium"/>
+        android:fontFamily="@font/google_sans_flex_medium"/>
     <TextView
-        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+        android:textAppearance="@style/TextAppearance.App.Description"
         android:gravity="center"
         android:id="@+id/mi_description"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mi_baseline"/>

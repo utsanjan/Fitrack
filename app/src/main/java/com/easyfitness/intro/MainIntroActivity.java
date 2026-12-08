@@ -38,12 +38,27 @@ public class MainIntroActivity extends IntroActivity {
         setButtonNextVisible(booleanExtra3);
         setButtonCtaVisible(booleanExtra6);
         setButtonCtaTintMode(2);
-        addSlide(new SimpleSlide.Builder().title(R.string.introSlide1Title).description(R.string.introSlide1Text).image(R.drawable.web_hi_res_512).background(R.color.brand_blue).backgroundDark(R.color.md_theme_on_primary_fixed_variant).scrollable(true).build());
-        addSlide(new SimpleSlide.Builder().title(R.string.introSlide2Title).description(R.string.introSlide2Text).image(R.drawable.one).background(R.color.md_theme_surface).backgroundDark(R.color.md_theme_primary).scrollable(true).build());
-        addSlide(new SimpleSlide.Builder().title(R.string.titleSlideEssential).description(R.string.textSlideEssential).image(R.drawable.two).background(R.color.md_theme_surface).backgroundDark(R.color.md_theme_primary).scrollable(true).build());
-        addSlide(new SimpleSlide.Builder().title(R.string.titleSlideOpenSource).description(R.string.textSlideOpenSource).image(R.drawable.three).background(R.color.md_theme_surface).backgroundDark(R.color.md_theme_primary).scrollable(true).build());
+        addSlide(new SimpleSlide.Builder().title(R.string.introSlide1Title).description(R.string.introSlide1Text).image(R.drawable.intro_art_logo).background(R.color.brand_blue).backgroundDark(R.color.md_theme_on_primary_fixed_variant).scrollable(true).build());
+        addSlide(new SimpleSlide.Builder().title(R.string.introSlide2Title).description(R.string.introSlide2Text).image(R.drawable.intro_art_quick).background(R.color.md_theme_surface).backgroundDark(R.color.md_theme_primary).scrollable(true).build());
+        addSlide(new SimpleSlide.Builder().title(R.string.titleSlideEssential).description(R.string.textSlideEssential).image(R.drawable.intro_art_essential).background(R.color.md_theme_surface).backgroundDark(R.color.md_theme_primary).scrollable(true).build());
+        addSlide(new SimpleSlide.Builder().title(R.string.titleSlideOpenSource).description(R.string.textSlideOpenSource).image(R.drawable.intro_art_love).background(R.color.md_theme_surface).backgroundDark(R.color.md_theme_primary).scrollable(true).build());
         if (new DAOProfil(getApplicationContext()).getCount() == 0) {
             addSlide(new FragmentSlide.Builder().background(R.color.md_theme_surface).backgroundDark(R.color.md_theme_primary).fragment(NewProfileFragment.newInstance()).build());
+            hideNextButtonOnProfileSlide(getCount() - 1);
         }
+    }
+
+    /** The profile slide has its own "Create profile" button, so the round next/finish button fades out there instead of doing the same thing twice. */
+    private void hideNextButtonOnProfileSlide(final int profileSlide) {
+        final android.view.View next = findViewById(R.id.mi_button_next);
+        if (next == null) return;
+        addOnPageChangeListener(new androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener() {
+            @Override
+            public void onPageScrolled(int position, float offset, int offsetPixels) {
+                float alpha = position >= profileSlide ? 0f : (position == profileSlide - 1 ? 1f - offset : 1f);
+                next.setAlpha(alpha);
+                next.setVisibility(alpha <= 0.01f ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+            }
+        });
     }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder picture for exercises without a photo (shown in round, centre-cropped frames, hence the inset). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_sym_cardio"
+    android:inset="24%" />

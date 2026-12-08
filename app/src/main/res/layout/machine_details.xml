@@ -1,132 +1,125 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/tab_machine_details"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
     <androidx.core.widget.NestedScrollView
-        android:paddingLeft="0dp"
-        android:paddingTop="0dp"
-        android:paddingRight="0dp"
-        android:paddingBottom="0dp"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
+        android:layout_height="match_parent">
+
         <LinearLayout
-            android:orientation="vertical"
             android:id="@+id/machine_photo_layout"
-            android:paddingLeft="0dp"
-            android:paddingTop="0dp"
-            android:paddingRight="0dp"
-            android:paddingBottom="0dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:focusable="true"
             android:focusableInTouchMode="true"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <ImageView
+            android:orientation="vertical">
+
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/machine_photo"
-                android:background="@color/background_even"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:background="?attr/colorSurfaceContainerHighest"
+                android:contentDescription="@string/ExerciceLabel"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_machine" />
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:src="@drawable/ic_machine"
-                android:scaleType="centerCrop"
-                android:adjustViewBounds="true"
-                android:maxHeight="200dp"
-                android:cropToPadding="false"
-                android:minHeight="60dp"/>
-            <LinearLayout
                 android:orientation="vertical"
-                android:padding="6dp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:paddingStart="16dp"
+                android:paddingTop="16dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="96dp">
+
+                <!-- Kept for code compatibility; type cannot be changed after creation. -->
                 <LinearLayout
-                    android:orientation="horizontal"
                     android:id="@+id/exerciseTypeSelectionLayout"
-                    android:visibility="visible"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:baselineAligned="false">
-                    <androidx.cardview.widget.CardView
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/bodyBuildingSelection"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="40"
-                        style="@style/CardViewStyle">
-                        <TextView
-                            android:gravity="center"
-                            android:id="@+id/bodyBuildingSelection"
-                            android:background="@color/background_odd"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/FonteLabel"/>
-                    </androidx.cardview.widget.CardView>
-                    <androidx.cardview.widget.CardView
+                        android:layout_weight="1"
+                        android:text="@string/FonteLabel" />
+
+                    <TextView
+                        android:id="@+id/cardioSelection"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="40"
-                        style="@style/CardViewStyle">
-                        <TextView
-                            android:gravity="center"
-                            android:id="@+id/cardioSelection"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/CardioLabel"/>
-                    </androidx.cardview.widget.CardView>
+                        android:layout_weight="1"
+                        android:text="@string/CardioLabel" />
                 </LinearLayout>
-                <TextView
-                    android:textSize="12sp"
-                    android:gravity="center_vertical"
+
+                <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/machine_name_textview"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/name"/>
-                <EditText
-                    android:textSize="14sp"
-                    android:gravity="center_vertical"
-                    android:id="@+id/machine_name"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Machine Name"
-                    android:maxLines="1"
-                    android:lines="1"
-                    android:inputType="text"/>
-                <TextView
-                    android:textSize="12sp"
-                    android:gravity="center_vertical"
+                    android:hint="@string/name">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/machine_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textCapSentences"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/machine_description_textview"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/description"/>
-                <EditText
-                    android:textSize="14sp"
-                    android:id="@+id/machine_description"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Description"/>
-                <TextView
-                    android:textSize="12sp"
-                    android:gravity="center_vertical"
+                    android:layout_marginTop="12dp"
+                    android:hint="@string/description">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/machine_description"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|start"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minLines="2" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/machine_muscles_textview"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/muscles"/>
-                <EditText
-                    android:textSize="14sp"
-                    android:id="@+id/machine_muscles"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text=""
-                    android:inputType="none"/>
+                    android:layout_marginTop="12dp"
+                    android:hint="@string/muscles"
+                    app:endIconDrawable="@drawable/ic_m3_expand_more"
+                    app:endIconMode="custom">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/machine_muscles"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:cursorVisible="false"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/actionCamera"
-        android:focusable="true"
-        android:clickable="true"
+        style="?attr/floatingActionButtonSmallStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_margin="32dp"
-        android:src="@android:drawable/ic_menu_camera"
-        app:backgroundTint="@color/launcher_background"
-        app:layout_anchor="@+id/machine_photo"
-        app:layout_anchorGravity="end|bottom"/>
+        android:layout_marginEnd="16dp"
+        android:contentDescription="@string/camera"
+        app:layout_anchor="@id/machine_photo"
+        app:layout_anchorGravity="end|bottom"
+        app:srcCompat="@drawable/ic_m3_camera" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

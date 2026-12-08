@@ -1,6 +1,7 @@
 package com.easyfitness.machines;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -20,8 +21,7 @@ import com.easyfitness.DAO.Machine;
 import com.easyfitness.MainActivity;
 import com.easyfitness.R;
 import com.easyfitness.fonte.FonteHistoryFragment;
-import com.github.ivbaranov.mfb.MaterialFavoriteButton;
-import com.ogaclejapan.smarttablayout.SmartTabLayout;
+import com.easyfitness.utils.FavoriteButton;
 import com.ogaclejapan.smarttablayout.utils.v4.FragmentPagerItemAdapter;
 import com.ogaclejapan.smarttablayout.utils.v4.FragmentPagerItems;
 import com.easyfitness.utils.AppToast;
@@ -36,10 +36,10 @@ public class ExerciseDetailsPager extends Fragment {
     long machineProfilIdArg = 0;
     FragmentPagerItemAdapter pagerAdapter = null;
     ViewPager mViewPager = null;
-    SmartTabLayout viewPagerTab = null;
+    com.google.android.material.tabs.TabLayout viewPagerTab = null;
     ImageButton machineDelete = null;
     ImageButton machineSave = null;
-    MaterialFavoriteButton machineFavorite = null;
+    FavoriteButton machineFavorite = null;
     Machine machine = null;
     boolean isFavorite = false;
     boolean toBeSaved = false;
@@ -82,13 +82,13 @@ public class ExerciseDetailsPager extends Fragment {
             Bundle arguments = getArguments();
             this.machineIdArg = arguments.getLong("machineID");
             this.machineProfilIdArg = arguments.getLong("machineProfile");
-            FragmentPagerItemAdapter fragmentPagerItemAdapter = new FragmentPagerItemAdapter(getChildFragmentManager(), FragmentPagerItems.with(getContext()).add("Exercise", MachineDetailsFragment.class, arguments).add("History", FonteHistoryFragment.class, arguments).create());
+            FragmentPagerItemAdapter fragmentPagerItemAdapter = new FragmentPagerItemAdapter(getChildFragmentManager(), FragmentPagerItems.with(getContext()).add(R.string.ExerciceLabel, MachineDetailsFragment.class, arguments).add(R.string.HistoryLabel, FonteHistoryFragment.class, arguments).create());
             this.pagerAdapter = fragmentPagerItemAdapter;
             this.mViewPager.setAdapter(fragmentPagerItemAdapter);
-            SmartTabLayout smartTabLayout = (SmartTabLayout) inflate.findViewById(R.id.viewpagertab);
+            com.google.android.material.tabs.TabLayout smartTabLayout = (com.google.android.material.tabs.TabLayout) inflate.findViewById(R.id.viewpagertab);
             this.viewPagerTab = smartTabLayout;
-            smartTabLayout.setViewPager(this.mViewPager);
-            this.viewPagerTab.setOnPageChangeListener(new ViewPager.OnPageChangeListener() { // from class: com.easyfitness.machines.ExerciseDetailsPager.1
+            smartTabLayout.setupWithViewPager(this.mViewPager);
+            this.mViewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() { // from class: com.easyfitness.machines.ExerciseDetailsPager.1
                 @Override // androidx.viewpager.widget.ViewPager.OnPageChangeListener
                 public void onPageScrollStateChanged(int i) {
                 }
@@ -111,11 +111,13 @@ public class ExerciseDetailsPager extends Fragment {
         ((MainActivity) getActivity()).getActivityToolbar().setVisibility(8);
         Toolbar toolbar = (Toolbar) inflate.findViewById(R.id.actionToolbarMachine);
         this.top_toolbar = toolbar;
-        toolbar.setNavigationIcon(R.drawable.ic_back);
+        toolbar.setNavigationIcon(R.drawable.ic_m3_arrow_back);
+        toolbar.setNavigationContentDescription(R.string.navigate_back);
+        com.easyfitness.utils.EdgeToEdgeUtil.padAppBarForStatusBar(toolbar);
         this.top_toolbar.setNavigationOnClickListener(this.onClickToolbarItem);
         this.machineDelete = (ImageButton) inflate.findViewById(R.id.action_machine_delete);
         this.machineSave = (ImageButton) inflate.findViewById(R.id.action_machine_save);
-        MaterialFavoriteButton materialFavoriteButton = (MaterialFavoriteButton) inflate.findViewById(R.id.favButton);
+        FavoriteButton materialFavoriteButton = (FavoriteButton) inflate.findViewById(R.id.favButton);
         this.machineFavorite = materialFavoriteButton;
         materialFavoriteButton.setOnClickListener(new View.OnClickListener() { // from class: com.easyfitness.machines.-$$Lambda$ExerciseDetailsPager$0QRIXTynn_3AF94ObFK7HwTjbc8
             @Override // android.view.View.OnClickListener
@@ -133,7 +135,7 @@ public class ExerciseDetailsPager extends Fragment {
     }
 
     public /* synthetic */ void lambda$onCreateView$1$ExerciseDetailsPager(View view) {
-        MaterialFavoriteButton materialFavoriteButton = (MaterialFavoriteButton) view;
+        FavoriteButton materialFavoriteButton = (FavoriteButton) view;
         boolean isFavorite = materialFavoriteButton.isFavorite();
         materialFavoriteButton.setFavoriteAnimated(!isFavorite);
         this.isFavorite = !isFavorite;
@@ -152,7 +154,7 @@ public class ExerciseDetailsPager extends Fragment {
 
     private void saveMachineDialog() {
         if (getExerciseFragment().toBeSaved() || this.toBeSaved) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+            AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getActivity());
             builder.setTitle(getActivity().getResources().getText(R.string.global_confirm));
             builder.setMessage(getActivity().getResources().getText(R.string.backDialog_confirm_text));
             builder.setPositiveButton(getResources().getString(R.string.global_yes), new DialogInterface.OnClickListener() { // from class: com.easyfitness.machines.-$$Lambda$ExerciseDetailsPager$uafB9n9T-SDn8wF9ZdkbnSYLPDo
@@ -196,7 +198,7 @@ public class ExerciseDetailsPager extends Fragment {
         } else if (!machine.getName().equals(name)) {
             final Machine machine3 = this.mDbMachine.getMachine(name);
             if (machine3 != null && machine2.getId() != machine3.getId() && machine2.getType() != machine3.getType()) {
-                AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+                AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getActivity());
                 builder.setTitle(getActivity().getResources().getText(R.string.global_warning));
                 builder.setMessage(R.string.renameMachine_error_text2);
                 builder.setPositiveButton(getResources().getText(R.string.global_yes), new DialogInterface.OnClickListener() { // from class: com.easyfitness.machines.-$$Lambda$ExerciseDetailsPager$Z6QvSAnhYgRlEMp0nEho4ANLKYI
@@ -207,7 +209,7 @@ public class ExerciseDetailsPager extends Fragment {
                 });
                 builder.create().show();
             } else if (machine3 != null && machine2.getId() != machine3.getId() && machine2.getType() == machine3.getType()) {
-                AlertDialog.Builder builder2 = new AlertDialog.Builder(getActivity());
+                AlertDialog.Builder builder2 = new MaterialAlertDialogBuilder(getActivity());
                 builder2.setTitle(getActivity().getResources().getText(R.string.global_warning));
                 builder2.setMessage(getActivity().getResources().getText(R.string.renameMachine_warning_text));
                 builder2.setPositiveButton(getResources().getText(R.string.global_yes), new DialogInterface.OnClickListener() { // from class: com.easyfitness.machines.-$$Lambda$ExerciseDetailsPager$BYDuE9Jcu9c2uDogXCtQ6tTa0nQ
@@ -261,7 +263,7 @@ public class ExerciseDetailsPager extends Fragment {
     }
 
     private void deleteMachine() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getActivity());
         builder.setTitle(getActivity().getResources().getText(R.string.global_confirm));
         builder.setMessage(getActivity().getResources().getText(R.string.deleteMachine_confirm_text));
         builder.setPositiveButton(getResources().getString(R.string.global_yes), new DialogInterface.OnClickListener() { // from class: com.easyfitness.machines.-$$Lambda$ExerciseDetailsPager$cbUre_NzK3vgJT1dGW2A1hiIOcI
@@ -337,6 +339,15 @@ public class ExerciseDetailsPager extends Fragment {
             if (page != null) {
                 page.onHiddenChanged(false);
             }
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        // This screen hides the main toolbar while shown; restore it when leaving.
+        if (getActivity() instanceof com.easyfitness.MainActivity) {
+            ((com.easyfitness.MainActivity) getActivity()).getActivityToolbar().setVisibility(android.view.View.VISIBLE);
         }
     }
 }

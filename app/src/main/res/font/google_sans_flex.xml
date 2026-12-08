@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Sans Flex (SIL Open Font License, see assets/licenses/GoogleSansFlex-OFL.txt).
+     Static instances of the variable font: regular, medium and bold. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:font="@font/google_sans_flex_regular" android:fontStyle="normal" android:fontWeight="400" />
+    <font android:font="@font/google_sans_flex_medium_w" android:fontStyle="normal" android:fontWeight="500" />
+    <font android:font="@font/google_sans_flex_bold" android:fontStyle="normal" android:fontWeight="700" />
+</font-family>

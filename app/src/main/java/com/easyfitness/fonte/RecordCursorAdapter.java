@@ -43,16 +43,13 @@ public class RecordCursorAdapter extends CursorAdapter {
         boolean z;
         CardView cardView = (CardView) view.findViewById(R.id.CARDVIEW);
         int position = cursor.getPosition();
-        if (position % 2 == this.mFirstColorOdd) {
-            cardView.setBackgroundColor(context.getResources().getColor(R.color.background));
-        } else {
-            cardView.setBackgroundColor(context.getResources().getColor(R.color.background_even));
-        }
         TextView textView = (TextView) view.findViewById(R.id.DATE_CELL);
         String string = cursor.getString(cursor.getColumnIndex("date"));
         Date DBDateStrToDate = DateConverter.DBDateStrToDate(string);
-        textView.setText(DateConverter.dateToLocalDateStr(DBDateStrToDate, this.mContext));
-        ((TextView) view.findViewById(R.id.TIME_CELL)).setText(cursor.getString(cursor.getColumnIndex(DAORecord.TIME)));
+        // The day is already in the section header above the card: show only the time (hh:mm).
+        textView.setVisibility(View.GONE);
+        String time = cursor.getString(cursor.getColumnIndex(DAORecord.TIME));
+        ((TextView) view.findViewById(R.id.TIME_CELL)).setText(time != null && time.length() > 5 ? time.substring(0, 5) : time);
         ((TextView) view.findViewById(R.id.MACHINE_CELL)).setText(cursor.getString(cursor.getColumnIndex(DAORecord.EXERCISE)));
         TextView textView2 = (TextView) view.findViewById(R.id.SERIE_CELL);
         TextView textView3 = (TextView) view.findViewById(R.id.SERIE_LABEL);
@@ -76,13 +73,13 @@ public class RecordCursorAdapter extends CursorAdapter {
                 f = UnitConverter.KgtoLbs(f);
                 string2 = this.mContext.getString(R.string.LbsUnitLabel);
             }
-            textView5.setText(new DecimalFormat("#.##").format(f) + string2);
+            textView5.setText(new DecimalFormat("#.##").format(f) + " " + string2);
         } else if (i == 1) {
-            textView3.setText(this.mContext.getString(R.string.DistanceLabel));
+            textView3.setText(com.easyfitness.utils.Units.distanceLabel(this.mContext));
             textView6.setText(this.mContext.getString(R.string.DurationLabel));
             linearLayout.setVisibility(8);
-            textView2.setText(cursor.getString(cursor.getColumnIndex("distance")));
-            textView5.setText(DateConverter.durationToHoursMinutesStr(cursor.getInt(cursor.getColumnIndex("duration"))));
+            textView2.setText(com.easyfitness.utils.Units.formatDistance(this.mContext, cursor.getFloat(cursor.getColumnIndex("distance"))));
+            textView5.setText(DateConverter.durationToReadableStr(context, cursor.getLong(cursor.getColumnIndex("duration"))));
         }
         if (position == 0) {
             z = true;
@@ -93,7 +90,7 @@ public class RecordCursorAdapter extends CursorAdapter {
         }
         TextView textView7 = (TextView) view.findViewById(R.id.SEPARATOR_CELL);
         if (z) {
-            textView7.setText("- " + DateConverter.dateToLocalDateStr(DBDateStrToDate, this.mContext) + " -");
+            textView7.setText(DateConverter.dateToLocalDateStr(DBDateStrToDate, this.mContext));
             textView7.setVisibility(0);
         } else {
             textView7.setText("");

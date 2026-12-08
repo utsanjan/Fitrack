@@ -38,7 +38,7 @@ public class UnitConverter {
     }
 
     public int getProgressPercentage(long j, long j2) {
-        return Double.valueOf((((int) (j / 1000)) / ((int) (j2 / 1000))) * 100.0d).intValue();
+        return j2 > 0 ? (int) Math.min(100L, (j * 100L) / j2) : 0;
     }
 
     public int progressToTimer(int i, int i2) {

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="crop_image_activity_no_permissions">Probíhá storno, požadovaná povolení nejsou udělena</string>
-    <string name="crop_image_activity_title" />
     <string name="crop_image_menu_crop">Oříznout</string>
     <string name="crop_image_menu_flip">Překlopit</string>
     <string name="crop_image_menu_flip_horizontally">Překlopit vodorovně</string>

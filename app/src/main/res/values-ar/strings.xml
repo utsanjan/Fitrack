@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="crop_image_activity_no_permissions">إلغاء؛ الأذونات المطلوبة غير ممنوحة</string>
-    <string name="crop_image_activity_title" />
     <string name="crop_image_menu_crop">قُصّ</string>
     <string name="crop_image_menu_flip">اقلب</string>
     <string name="crop_image_menu_flip_horizontally">اقلب أفقيًا</string>

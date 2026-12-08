@@ -1,6 +1,7 @@
 package com.easyfitness.bodymeasures;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.app.DatePickerDialog;
 import android.content.DialogInterface;
 import android.database.Cursor;
@@ -22,7 +23,6 @@ import com.easyfitness.DAO.Profile;
 import com.easyfitness.DAO.bodymeasures.BodyMeasure;
 import com.easyfitness.DAO.bodymeasures.BodyPart;
 import com.easyfitness.DAO.bodymeasures.DAOBodyMeasure;
-import com.easyfitness.DatePickerDialogFragment;
 import com.easyfitness.MainActivity;
 import com.easyfitness.R;
 import com.easyfitness.graph.Graph;
@@ -44,7 +44,6 @@ public class BodyPartDetailsFragment extends Fragment {
     EditText dateEdit = null;
     ExpandedListView measureList = null;
     Toolbar bodyToolbar = null;
-    DatePickerDialogFragment mDateFrag = null;
     private LineChart mChart = null;
     private Graph mGraph = null;
     private DAOBodyMeasure mBodyMeasureDb = null;
@@ -75,14 +74,16 @@ public class BodyPartDetailsFragment extends Fragment {
     private View.OnClickListener onClickAddMeasure = new View.OnClickListener() { // from class: com.easyfitness.bodymeasures.BodyPartDetailsFragment.1
         @Override // android.view.View.OnClickListener
         public void onClick(View view) {
-            if (!BodyPartDetailsFragment.this.measureEdit.getText().toString().isEmpty()) {
-                BodyPartDetailsFragment.this.mBodyMeasureDb.addBodyMeasure(DateConverter.editToDate(BodyPartDetailsFragment.this.dateEdit.getText().toString()), BodyPartDetailsFragment.this.mBodyPartID, Float.valueOf(BodyPartDetailsFragment.this.measureEdit.getText().toString()).floatValue(), BodyPartDetailsFragment.this.getProfile().getId());
+            // Typed in the unit chosen in Settings; stored in kg / cm.
+            float value = com.easyfitness.utils.Units.measureFromInput(getContext(), mBodyPartID, measureEdit.getText().toString());
+            if (!Float.isNaN(value)) {
+                BodyPartDetailsFragment.this.mBodyMeasureDb.addBodyMeasure(DateConverter.editToDate(BodyPartDetailsFragment.this.dateEdit.getText().toString()), BodyPartDetailsFragment.this.mBodyPartID, value, BodyPartDetailsFragment.this.getProfile().getId());
                 BodyPartDetailsFragment.this.refreshData();
                 BodyPartDetailsFragment.this.measureEdit.setText("");
                 Keyboard.hide(BodyPartDetailsFragment.this.getContext(), view);
                 return;
             }
-            AppToast.errorToast(BodyPartDetailsFragment.this.getActivity(), "Please enter a measure", 80, AppToast.LENGTH_SHORT);
+            AppToast.errorToast(BodyPartDetailsFragment.this.getActivity(), BodyPartDetailsFragment.this.getString(R.string.enter_measure), 80, AppToast.LENGTH_SHORT);
         }
     };
     private AdapterView.OnItemLongClickListener itemlongclickDeleteRecord = new AdapterView.OnItemLongClickListener() { // from class: com.easyfitness.bodymeasures.-$$Lambda$BodyPartDetailsFragment$pflPUAOGoF1VhlpLM89DnKmaSOY
@@ -112,7 +113,7 @@ public class BodyPartDetailsFragment extends Fragment {
 
     public /* synthetic */ boolean lambda$new$4$BodyPartDetailsFragment(AdapterView adapterView, View view, int i, final long j) {
         String[] strArr = {getActivity().getResources().getString(R.string.DeleteLabel)};
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getActivity());
         builder.setTitle("").setItems(strArr, new DialogInterface.OnClickListener() { // from class: com.easyfitness.bodymeasures.-$$Lambda$BodyPartDetailsFragment$FyOI5L5yswjuxBQarT8QYUYb654
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i2) {
@@ -129,7 +130,7 @@ public class BodyPartDetailsFragment extends Fragment {
         }
         this.mBodyMeasureDb.deleteMeasure(j);
         refreshData();
-        AppToast.infoToast(getActivity(), getActivity().getResources().getText(R.string.removedid).toString() + " " + j, 80, AppToast.LENGTH_SHORT);
+        AppToast.show(getActivity(), R.string.removedid, AppToast.LENGTH_SHORT);
     }
 
     public static BodyPartDetailsFragment newInstance(int i, boolean z) {
@@ -142,10 +143,7 @@ public class BodyPartDetailsFragment extends Fragment {
     }
 
     private void showDatePickerFragment() {
-        if (this.mDateFrag == null) {
-            this.mDateFrag = DatePickerDialogFragment.newInstance(this.dateSet);
-        }
-        this.mDateFrag.show(getActivity().getFragmentManager().beginTransaction(), "dialog");
+        com.easyfitness.utils.M3Pickers.showDate(getActivity(), this.dateSet);
     }
 
     @Override // androidx.fragment.app.Fragment
@@ -163,10 +161,15 @@ public class BodyPartDetailsFragment extends Fragment {
         if (!getArguments().getBoolean("showInput", true)) {
             cardView.setVisibility(8);
         }
+        // The box is narrow: keep the hint short and show the unit (cm/in, kg/lb or %) as a suffix while typing.
+        ((com.google.android.material.textfield.TextInputLayout) inflate.findViewById(R.id.measureInputLayout)).setSuffixText(
+                com.easyfitness.utils.Units.measureUnit(inflate.getContext(), i));
         this.addButton.setOnClickListener(this.onClickAddMeasure);
         this.dateEdit.setOnClickListener(this.clickDateEdit);
         this.dateEdit.setOnFocusChangeListener(this.focusDateEdit);
         this.measureList.setOnItemLongClickListener(this.itemlongclickDeleteRecord);
+        com.easyfitness.utils.EmptyState.attach(this.measureList, inflate.findViewById(R.id.measureEmpty), R.drawable.ic_sym_straighten,
+                getString(R.string.empty_measures_title), getString(R.string.empty_measures_hint));
         LineChart lineChart = (LineChart) inflate.findViewById(R.id.weightChart);
         this.mChart = lineChart;
         lineChart.setDescription(null);
@@ -175,7 +178,9 @@ public class BodyPartDetailsFragment extends Fragment {
         this.dateEdit.setText(DateConverter.currentDate());
         ((MainActivity) getActivity()).getActivityToolbar().setVisibility(8);
         this.bodyToolbar.setTitle(getContext().getString(bodyPart.getResourceNameID()));
-        this.bodyToolbar.setNavigationIcon(R.drawable.ic_back);
+        this.bodyToolbar.setNavigationIcon(R.drawable.ic_m3_arrow_back);
+        this.bodyToolbar.setNavigationContentDescription(R.string.navigate_back);
+        com.easyfitness.utils.EdgeToEdgeUtil.padAppBarForStatusBar(this.bodyToolbar);
         this.bodyToolbar.setNavigationOnClickListener(new View.OnClickListener() { // from class: com.easyfitness.bodymeasures.-$$Lambda$BodyPartDetailsFragment$4SyifOOdXbf_jLwZtbO_pzQlZWw
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
@@ -203,7 +208,9 @@ public class BodyPartDetailsFragment extends Fragment {
         ArrayList<Entry> arrayList = new ArrayList<>();
         float f = -1.0f;
         for (int size = list.size() - 1; size >= 0; size--) {
-            arrayList.add(new Entry((float) DateConverter.nbDays(list.get(size).getDate().getTime()), list.get(size).getBodyMeasure()));
+            arrayList.add(new Entry((float) DateConverter.nbDays(list.get(size).getDate().getTime()),
+                    com.easyfitness.utils.Units.storedToShown(com.easyfitness.utils.Units.kindOf(mBodyPartID), list.get(size).getBodyMeasure(),
+                            com.easyfitness.utils.Units.pounds(getContext()), com.easyfitness.utils.Units.inches(getContext()))));
             if (f == -1.0f) {
                 f = list.get(size).getBodyMeasure();
             } else if (list.get(size).getBodyMeasure() < f) {
@@ -250,7 +257,7 @@ public class BodyPartDetailsFragment extends Fragment {
                 BodyPartDetailsFragment.this.lambda$showDeleteDialog$6$BodyPartDetailsFragment(j, dialogInterface, i);
             }
         };
-        new AlertDialog.Builder(getContext()).setMessage(getResources().getText(R.string.DeleteRecordDialog)).setPositiveButton(getResources().getText(R.string.global_yes), onClickListener).setNegativeButton(getResources().getText(R.string.global_no), onClickListener).show();
+        new MaterialAlertDialogBuilder(getContext()).setMessage(getResources().getText(R.string.DeleteRecordDialog)).setPositiveButton(getResources().getText(R.string.global_yes), onClickListener).setNegativeButton(getResources().getText(R.string.global_no), onClickListener).show();
     }
 
     public /* synthetic */ void lambda$showDeleteDialog$6$BodyPartDetailsFragment(long j, DialogInterface dialogInterface, int i) {
@@ -259,11 +266,20 @@ public class BodyPartDetailsFragment extends Fragment {
         }
         this.mBodyMeasureDb.deleteMeasure(j);
         refreshData();
-        Toast.makeText(getActivity(), ((Object) getResources().getText(R.string.removedid)) + " " + j, 0).show();
+        AppToast.show(getActivity(), R.string.removedid, AppToast.LENGTH_SHORT);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public Profile getProfile() {
         return ((MainActivity) getActivity()).getCurrentProfil();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        // This screen hides the main toolbar while shown; restore it when leaving.
+        if (getActivity() instanceof com.easyfitness.MainActivity) {
+            ((com.easyfitness.MainActivity) getActivity()).getActivityToolbar().setVisibility(android.view.View.VISIBLE);
+        }
     }
 }

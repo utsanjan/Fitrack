@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onboarding illustration on a round tile (keeps the artwork readable in light and dark mode). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="208dp" android:height="208dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/intro_art_tile" />
+        </shape>
+    </item>
+    <item android:width="116dp" android:height="116dp" android:gravity="center" android:drawable="@drawable/three" />
+</layer-list>

@@ -26,15 +26,41 @@ public class DateConverter {
         return (int) (d / 60000.0d);
     }
 
+    /**
+     * The one date format shown to the user, in lists, headers and date fields alike ("8 Dec 2026" / "Dec 8, 2026", per locale).
+     * Dates are stored as midnight GMT, so the formatter works in GMT too.
+     */
+    public static DateFormat displayDateFormat() {
+        DateFormat f = DateFormat.getDateInstance(DateFormat.MEDIUM);
+        f.setTimeZone(TimeZone.getTimeZone("GMT"));
+        return f;
+    }
+
+    /** Reads a date field: the display format, or the older dd/MM/yyyy form. */
+    public static Date parseDisplayDate(String str) throws ParseException {
+        try {
+            return displayDateFormat().parse(str);
+        } catch (ParseException e) {
+            SimpleDateFormat legacy = new SimpleDateFormat("dd/MM/yyyy");
+            legacy.setTimeZone(TimeZone.getTimeZone("GMT"));
+            return legacy.parse(str);
+        }
+    }
+
+    private static String displayDate(int year, int month0, int day) {
+        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
+        c.clear();
+        c.set(year, month0, day);
+        return displayDateFormat().format(c.getTime());
+    }
+
     public static Date getNewDate() {
         return new Date();
     }
 
     public static Date editToDate(String str) {
         try {
-            SimpleDateFormat simpleDateFormat = new SimpleDateFormat("dd/MM/yyyy");
-            simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-            return simpleDateFormat.parse(str);
+            return parseDisplayDate(str);
         } catch (ParseException e) {
             e.printStackTrace();
             return new Date(0L);
@@ -43,9 +69,7 @@ public class DateConverter {
 
     public static Date localDateStrToDate(String str, Context context) {
         try {
-            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(context.getApplicationContext());
-            dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-            return dateFormat.parse(str);
+            return parseDisplayDate(str);
         } catch (ParseException e) {
             e.printStackTrace();
             return new Date();
@@ -53,9 +77,7 @@ public class DateConverter {
     }
 
     public static String dateToLocalDateStr(Date date, Context context) {
-        DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(context.getApplicationContext());
-        dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-        return dateFormat.format(date);
+        return displayDateFormat().format(date);
     }
 
     public static String dateToDBDateStr(Date date) {
@@ -86,16 +108,12 @@ public class DateConverter {
 
     public static String currentDate() {
         Calendar calendar = Calendar.getInstance();
-        int i = calendar.get(5);
-        int i2 = calendar.get(2);
-        int i3 = calendar.get(1);
-        DecimalFormat decimalFormat = new DecimalFormat("00");
-        return decimalFormat.format(i) + "/" + decimalFormat.format(i2 + 1) + "/" + decimalFormat.format(i3);
+        return displayDate(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
     }
 
     public static String dateToString(int i, int i2, int i3) {
-        DecimalFormat decimalFormat = new DecimalFormat("00");
-        return decimalFormat.format(i3) + "/" + decimalFormat.format(i2) + "/" + decimalFormat.format(i);
+        // i = year, i2 = month (1-12), i3 = day
+        return displayDate(i, i2 - 1, i3);
     }
 
     public static String dateToLocalDateStr(int i, int i2, int i3, Context context) {
@@ -108,6 +126,14 @@ public class DateConverter {
         Calendar calendar = Calendar.getInstance();
         calendar.set(i, i2, i3);
         return calendar.getTime();
+    }
+
+    /** "20 min" or "1 h 05" — for showing a duration; {@link #durationToHoursMinutesStr} is the editable "HH:mm" form. */
+    public static String durationToReadableStr(Context context, long ms) {
+        int minutes = (int) (ms / 60000);
+        int hours = minutes / 60;
+        if (hours == 0) return context.getString(com.easyfitness.R.string.duration_min, minutes);
+        return context.getString(com.easyfitness.R.string.duration_h_min, hours, minutes % 60);
     }
 
     public static String durationToHoursMinutesStr(long j) {

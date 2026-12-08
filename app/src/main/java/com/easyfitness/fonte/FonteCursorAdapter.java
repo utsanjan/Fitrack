@@ -38,17 +38,12 @@ public class FonteCursorAdapter extends CursorAdapter {
 
     @Override // android.widget.CursorAdapter
     public void bindView(View view, Context context, Cursor cursor) {
-        if (cursor.getPosition() % 2 == this.mFirstColorOdd) {
-            view.setBackgroundColor(context.getResources().getColor(R.color.background_odd));
-        } else {
-            view.setBackgroundColor(context.getResources().getColor(R.color.background_even));
-        }
         TextView textView = (TextView) view.findViewById(R.id.DATE_CELL);
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DAOUtils.DATE_FORMAT);
             simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
             Date parse = simpleDateFormat.parse(cursor.getString(1));
-            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(this.mContext.getApplicationContext());
+            DateFormat dateFormat = com.easyfitness.utils.DateConverter.displayDateFormat();
             dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
             textView.setText(dateFormat.format(parse));
         } catch (ParseException e) {

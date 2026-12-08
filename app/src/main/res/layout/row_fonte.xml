@@ -1,215 +1,181 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/ROWFONTELAYOUT"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Day header, shown on the first record of each date. -->
     <TextView
-        android:textSize="12sp"
-        android:textStyle="italic|bold"
-        android:textColor="@color/gray"
-        android:gravity="start"
-        android:layout_gravity="start|top"
         android:id="@+id/SEPARATOR_CELL"
-        android:paddingTop="0dp"
-        android:paddingBottom="0dp"
-        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="5dp"
-        android:layout_marginRight="5dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="4dp"
         android:maxLines="1"
-        android:layout_weight="40"
-        android:marqueeRepeatLimit="marquee_forever"/>
-    <androidx.cardview.widget.CardView
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        android:textColor="?attr/colorPrimary"
+        android:visibility="gone" />
+
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/CARDVIEW"
-        android:padding="5dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="5dp"
-        android:layout_weight="40"
-        style="@style/CardViewStyle">
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp">
+
         <LinearLayout
-            android:orientation="horizontal"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="64dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
             <LinearLayout
-                android:orientation="vertical"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="35"
-                android:layout_marginStart="5dp">
+                android:layout_weight="2.2"
+                android:orientation="vertical">
+
                 <TextView
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/gray"
-                    android:gravity="start"
-                    android:layout_gravity="start|top"
                     android:id="@+id/MACHINE_CELL"
-                    android:paddingTop="0dp"
-                    android:paddingBottom="0dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="0dp"
-                    android:layout_marginRight="0dp"
-                    android:text="Machine"
+                    android:ellipsize="end"
                     android:maxLines="1"
-                    android:layout_weight="40"
-                    android:marqueeRepeatLimit="marquee_forever"
-                    app:autoSizeMaxTextSize="16sp"
-                    app:autoSizeMinTextSize="12sp"
-                    app:autoSizeTextType="uniform"/>
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
+
                 <LinearLayout
-                    android:orientation="horizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="40">
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
                     <TextView
-                        android:textSize="10sp"
-                        android:layout_gravity="bottom"
                         android:id="@+id/DATE_CELL"
-                        android:paddingTop="0dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:layout_marginBottom="0dp"/>
+                        android:maxLines="1"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
                     <TextView
-                        android:textSize="10sp"
-                        android:layout_gravity="bottom"
                         android:id="@+id/TIME_CELL"
-                        android:paddingTop="0dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="00:00:00"
-                        android:layout_marginStart="5dp"/>
+                        android:maxLines="1"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
             </LinearLayout>
+
             <LinearLayout
-                android:layout_gravity="center_vertical"
-                android:orientation="vertical"
-                android:id="@+id/SERIE_LAYOUT"
+            android:id="@+id/SERIE_LAYOUT"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="15">
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
                 <TextView
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/gray"
-                    android:gravity="center"
-                    android:layout_gravity="center_vertical"
                     android:id="@+id/SERIE_LABEL"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
-                    android:layout_marginRight="5dp"
+                    android:maxLines="1"
                     android:text="@string/SerieLabel"
-                    android:maxLines="1"
-                    android:layout_weight="1"/>
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
                 <TextView
-                    android:gravity="center"
-                    android:layout_gravity="center_vertical"
                     android:id="@+id/SERIE_CELL"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
-                    android:layout_marginRight="5dp"
-                    android:text="1"
                     android:maxLines="1"
-                    android:layout_weight="1"/>
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
             </LinearLayout>
+
             <LinearLayout
-                android:layout_gravity="center_vertical"
-                android:orientation="vertical"
-                android:id="@+id/REP_LAYOUT"
+            android:id="@+id/REP_LAYOUT"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="15">
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
                 <TextView
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/gray"
-                    android:gravity="center"
-                    android:layout_gravity="center_vertical"
                     android:id="@+id/REP_LABEL"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
-                    android:layout_marginRight="5dp"
+                    android:maxLines="1"
                     android:text="@string/RepetitionLabel_short"
-                    android:maxLines="1"
-                    android:layout_weight="1"/>
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
                 <TextView
-                    android:gravity="center"
-                    android:layout_gravity="center_vertical"
                     android:id="@+id/REPETITION_CELL"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
-                    android:layout_marginRight="5dp"
-                    android:text="2"
                     android:maxLines="1"
-                    android:layout_weight="1"
-                    android:textAlignment="center"/>
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
             </LinearLayout>
+
             <LinearLayout
-                android:layout_gravity="center_vertical"
-                android:orientation="vertical"
-                android:id="@+id/WEIGHT_LAYOUT"
+            android:id="@+id/WEIGHT_LAYOUT"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="15">
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
                 <TextView
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/gray"
-                    android:gravity="center"
-                    android:layout_gravity="center_vertical"
                     android:id="@+id/WEIGHT_LABEL"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="5dp"
-                    android:layout_marginRight="5dp"
+                    android:maxLines="1"
                     android:text="@string/PoidsLabel"
-                    android:maxLines="1"
-                    android:layout_weight="1"/>
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
                 <TextView
-                    android:gravity="center"
-                    android:layout_gravity="center_vertical"
                     android:id="@+id/POIDS_CELL"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="3Lbs"
                     android:maxLines="1"
-                    android:layout_weight="1"
-                    android:textAlignment="center"
-                    android:layout_marginStart="5dp"
-                    android:layout_marginEnd="5dp"/>
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
             </LinearLayout>
+
             <ImageView
-                android:layout_gravity="end|center_vertical"
                 android:id="@+id/copyButton"
-                android:focusable="true"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
-                android:layout_width="20dp"
-                android:layout_height="match_parent"
-                android:rotation="90"
-                android:layout_marginStart="5dp"
-                android:layout_marginEnd="0dp"
-                android:elevation="0dp"
-                app:srcCompat="?attr/actionModeCloseDrawable"/>
+                android:contentDescription="@string/copy_record"
+                android:focusable="false"
+                android:padding="12dp"
+                android:src="@drawable/ic_m3_copy"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
             <ImageView
-                android:layout_gravity="end|center_vertical"
                 android:id="@+id/deleteButton"
-                android:focusable="true"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
-                android:layout_width="20dp"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="5dp"
-                android:layout_marginRight="5dp"
-                android:elevation="0dp"
-                app:srcCompat="@android:drawable/ic_menu_close_clear_cancel"/>
+                android:contentDescription="@string/DeleteLabel"
+                android:focusable="false"
+                android:padding="12dp"
+                android:src="@drawable/ic_m3_delete"
+                app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

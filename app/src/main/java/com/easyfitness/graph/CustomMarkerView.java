@@ -36,7 +36,7 @@ public class CustomMarkerView extends MarkerView {
 
     @Override // com.github.mikephil.charting.components.MarkerView, com.github.mikephil.charting.components.IMarker
     public void refreshContent(Entry entry, Highlight highlight) {
-        DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getContext().getApplicationContext());
+        DateFormat dateFormat = com.easyfitness.utils.DateConverter.displayDateFormat();
         dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
         this.tvDate.setText(dateFormat.format(new Date((long) DateConverter.nbMilliseconds(entry.getX()))));
         this.tvContent.setText(this.mFormat.format(entry.getY()));

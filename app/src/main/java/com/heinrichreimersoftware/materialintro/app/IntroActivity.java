@@ -513,7 +513,15 @@ public class IntroActivity extends AppCompatActivity {
         } else {
             color3 = ContextCompat.getColor(this, com.easyfitness.R.color.mi_icon_color_dark);
         }
-        this.pagerIndicator.setCurrentPageIndicatorColor(color3);
+        // Dots sit on the slide itself, so their contrast follows the slide background
+        // (the darker accent colour is only behind the round buttons).
+        if (ColorUtils.calculateLuminance(ColorUtils.setAlphaComponent(intValue, 255)) > 0.4d) {
+            this.pagerIndicator.setCurrentPageIndicatorColor(HSVToColor);
+            this.pagerIndicator.setPageIndicatorColor(ColorUtils.setAlphaComponent(HSVToColor, 0x59));
+        } else {
+            this.pagerIndicator.setCurrentPageIndicatorColor(Color.WHITE);
+            this.pagerIndicator.setPageIndicatorColor(ColorUtils.setAlphaComponent(Color.WHITE, 0x59));
+        }
         DrawableCompat.setTint(this.buttonNext.getDrawable(), color3);
         DrawableCompat.setTint(this.buttonBack.getDrawable(), color3);
         if (this.buttonCtaTintMode != 2) {
@@ -522,7 +530,7 @@ public class IntroActivity extends AppCompatActivity {
         ((Button) this.buttonCta.getChildAt(0)).setTextColor(HSVToColor);
         ((Button) this.buttonCta.getChildAt(1)).setTextColor(HSVToColor);
         if (Build.VERSION.SDK_INT >= 21) {
-            getWindow().setStatusBarColor(intValue2);
+            getWindow().setStatusBarColor(intValue); // same colour as the slide (transparent anyway on Android 15+)
             if (this.position == this.adapter.getCount()) {
                 getWindow().setNavigationBarColor(0);
             } else if (this.position + this.positionOffset >= this.adapter.getCount() - 1) {
@@ -532,8 +540,10 @@ public class IntroActivity extends AppCompatActivity {
                 getWindow().setNavigationBarColor(((Integer) this.evaluator.evaluate(this.positionOffset, Integer.valueOf(color7), 0)).intValue());
             }
             if (Build.VERSION.SDK_INT >= 23) {
-                int systemUiVisibility = getWindow().getDecorView().getSystemUiVisibility();
-                getWindow().getDecorView().setSystemUiVisibility(ColorUtils.calculateLuminance(intValue2) > 0.4d ? systemUiVisibility | 8192 : systemUiVisibility & (-8193));
+                boolean lightSlide = ColorUtils.calculateLuminance(ColorUtils.setAlphaComponent(intValue, 255)) > 0.4d;
+                androidx.core.view.WindowInsetsControllerCompat bars = androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                bars.setAppearanceLightStatusBars(lightSlide);
+                bars.setAppearanceLightNavigationBars(lightSlide);
             }
         }
     }

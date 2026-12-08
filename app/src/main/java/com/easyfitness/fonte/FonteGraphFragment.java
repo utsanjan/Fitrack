@@ -97,6 +97,7 @@ public class FonteGraphFragment extends Fragment {
         View inflate = layoutInflater.inflate(R.layout.tab_graph, viewGroup, false);
         this.mFragmentView = inflate;
         this.functionList = (Spinner) inflate.findViewById(R.id.filterGraphFunction);
+        com.easyfitness.utils.SegmentedButtons.install((com.google.android.material.button.MaterialButtonToggleGroup) inflate.findViewById(R.id.graphPeriodToggle));
         this.machineList = (Spinner) inflate.findViewById(R.id.filterGraphMachine);
         Button button = (Button) inflate.findViewById(R.id.allbutton);
         Button button2 = (Button) inflate.findViewById(R.id.lastyearbutton);
@@ -199,7 +200,7 @@ public class FonteGraphFragment extends Fragment {
             } else {
                 functionType = 0; // R.string.sum
             }
-            description.setText(machineName + "/" + function + "(kg)");
+            description.setText(machineName + "/" + function + "(" + com.easyfitness.utils.Units.weightUnit(this.mActivity) + ")");
             List<DateGraphData> records = this.mDbFonte.getBodyBuildingFunctionRecords(getProfil(), machineName, functionType);
             if (records.size() <= 0) {
                 return;
@@ -218,13 +219,13 @@ public class FonteGraphFragment extends Fragment {
         } else if (machine.getType() == 1) {
             int functionType = 0;
             if (function.equals(this.mActivity.getResources().getString(R.string.sumDistance))) {
-                description.setText(machineName + "/" + function + "(km)");
+                description.setText(machineName + "/" + function + "(" + com.easyfitness.utils.Units.distanceUnit(this.mActivity) + ")");
                 functionType = 0;
             } else if (function.equals(this.mActivity.getResources().getString(R.string.sumDuration))) {
                 description.setText(machineName + "/" + function + "(min)");
                 functionType = 1;
             } else if (function.equals(this.mActivity.getResources().getString(R.string.speed))) {
-                description.setText(machineName + "/" + function + "(km/h)");
+                description.setText(machineName + "/" + function + "(" + com.easyfitness.utils.Units.distanceUnit(this.mActivity) + "/h)");
                 functionType = 2;
             }
             List<DateGraphData> records = this.mDbCardio.getFunctionRecords(getProfil(), machineName, functionType);
@@ -236,12 +237,14 @@ public class FonteGraphFragment extends Fragment {
                 if (functionType == 1) {
                     entries.add(new Entry(x, (float) DateConverter.nbMinutes(records.get(i).getY())));
                 } else if (functionType == 2) {
-                    entries.add(new Entry(x, ((float) records.get(i).getY()) * 3600000.0f));
+                    entries.add(new Entry(x, com.easyfitness.utils.Units.distanceFromKm(this.mActivity, ((float) records.get(i).getY()) * 3600000.0f)));
                 } else {
-                    entries.add(new Entry(x, (float) records.get(i).getY()));
+                    entries.add(new Entry(x, com.easyfitness.utils.Units.distanceFromKm(this.mActivity, (float) records.get(i).getY())));
                 }
             }
         }
+        android.graphics.Typeface appFont = androidx.core.content.res.ResourcesCompat.getFont(this.mActivity, R.font.google_sans_flex);
+        if (appFont != null) description.setTypeface(appFont);
         this.mGraph.getLineChart().setDescription(description);
         this.mGraph.draw(entries);
     }

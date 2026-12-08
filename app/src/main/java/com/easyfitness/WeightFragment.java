@@ -1,5 +1,7 @@
 package com.easyfitness;
 
+import com.easyfitness.DAO.bodymeasures.BodyPart;
+
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -134,20 +136,38 @@ public class WeightFragment extends Fragment {
         beginTransaction.commit();
     }
 
+    /** No value yet: an "+ Add" prompt in the accent colour, so it is clear the card can be tapped. */
+    private void showEmpty(EditableInputView v) {
+        v.setText("");
+        v.setHint(getString(R.string.tap_to_add_value));
+        v.getTextView().setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f);
+        v.getTextView().setHintTextColor(com.google.android.material.color.MaterialColors.getColor(v, androidx.appcompat.R.attr.colorPrimary));
+    }
+
+    private void showValue(EditableInputView v, String value) {
+        v.getTextView().setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 28f);
+        v.setText(value);
+    }
+
     public /* synthetic */ void lambda$new$1$WeightFragment(EditableInputView editableInputView) {
         EditableInputViewWithDate editableInputViewWithDate = (EditableInputViewWithDate) editableInputView;
-        try {
-            int switchId8 = editableInputView.getId();
-            if (switchId8 == R.id.fatInput) {
-                    this.mDbBodyMeasure.addBodyMeasure(editableInputViewWithDate.getDate(), 20, Float.parseFloat(editableInputViewWithDate.getText()), getProfil().getId());
-            } else if (switchId8 == R.id.musclesInput) {
-                    this.mDbBodyMeasure.addBodyMeasure(editableInputViewWithDate.getDate(), 23, Float.parseFloat(editableInputViewWithDate.getText()), getProfil().getId());
-            } else if (switchId8 == R.id.waterInput) {
-                    this.mDbBodyMeasure.addBodyMeasure(editableInputViewWithDate.getDate(), 22, Float.parseFloat(editableInputViewWithDate.getText()), getProfil().getId());
-            } else if (switchId8 == R.id.weightInput) {
-                    this.mDbBodyMeasure.addBodyMeasure(editableInputViewWithDate.getDate(), 19, Float.parseFloat(editableInputViewWithDate.getText()), getProfil().getId());
-            }
-        } catch (NumberFormatException unused) {
+        int part;
+        int id = editableInputView.getId();
+        if (id == R.id.fatInput) {
+            part = BodyPart.FAT;
+        } else if (id == R.id.musclesInput) {
+            part = BodyPart.MUSCLES;
+        } else if (id == R.id.waterInput) {
+            part = BodyPart.WATER;
+        } else if (id == R.id.weightInput) {
+            part = BodyPart.WEIGHT;
+        } else {
+            return;
+        }
+        // Typed in the unit chosen in Settings (kg/lb for weight); stored in kg.
+        float value = com.easyfitness.utils.Units.measureFromInput(getContext(), part, editableInputViewWithDate.getText());
+        if (!Float.isNaN(value)) {
+            this.mDbBodyMeasure.addBodyMeasure(editableInputViewWithDate.getDate(), part, value, getProfil().getId());
         }
         refreshData();
     }
@@ -155,17 +175,17 @@ public class WeightFragment extends Fragment {
     public /* synthetic */ void lambda$new$2$WeightFragment(View view) {
         int id = view.getId();
         if (id == R.id.ffmiHelp) {
-            new AppDialog(getContext(), 0).setTitleText(R.string.FFMI_dialog_title).setContentText(getString(R.string.FFMI_formula)).setConfirmText(getResources().getText(R.string.global_ok).toString()).showCancelButton(true).show();
+            new AppDialog(getContext(), 0).setTitleText(R.string.FFMI_dialog_title).setContentText(getString(R.string.FFMI_formula)).setConfirmText(getResources().getText(R.string.global_ok).toString()).show();
             return;
         }
         if (id == R.id.imcHelp) {
-            new AppDialog(getContext(), 0).setTitleText(R.string.BMI_dialog_title).setContentText(getString(R.string.BMI_formula)).setConfirmText(getResources().getText(R.string.global_ok).toString()).showCancelButton(true).show();
+            new AppDialog(getContext(), 0).setTitleText(R.string.BMI_dialog_title).setContentText(getString(R.string.BMI_formula)).setConfirmText(getResources().getText(R.string.global_ok).toString()).show();
             return;
         }
         if (id != R.id.rfmHelp) {
             return;
         }
-        new AppDialog(getContext(), 0).setTitleText(R.string.RFM_dialog_title).setContentText(getString(R.string.RFM_female_formula) + getString(R.string.RFM_male_formula)).setConfirmText(getResources().getText(R.string.global_ok).toString()).showCancelButton(true).show();
+        new AppDialog(getContext(), 0).setTitleText(R.string.RFM_dialog_title).setContentText(getString(R.string.RFM_female_formula) + getString(R.string.RFM_male_formula)).setConfirmText(getResources().getText(R.string.global_ok).toString()).show();
     }
 
     public static WeightFragment newInstance(String str, int i) {
@@ -184,6 +204,8 @@ public class WeightFragment extends Fragment {
         this.fatEdit = (EditableInputView) inflate.findViewById(R.id.fatInput);
         this.musclesEdit = (EditableInputView) inflate.findViewById(R.id.musclesInput);
         this.waterEdit = (EditableInputView) inflate.findViewById(R.id.waterInput);
+        ((TextView) inflate.findViewById(R.id.weightCardLabel)).setText(
+                getString(R.string.weight_with_unit, com.easyfitness.utils.Units.weightUnit(inflate.getContext())));
         ImageButton imageButton = (ImageButton) inflate.findViewById(R.id.weightDetailsButton);
         ImageButton imageButton2 = (ImageButton) inflate.findViewById(R.id.fatDetailsButton);
         ImageButton imageButton3 = (ImageButton) inflate.findViewById(R.id.musclesDetailsButton);
@@ -262,12 +284,12 @@ public class WeightFragment extends Fragment {
             bodyMeasure3 = null;
         }
         if (bodyMeasure4 != null) {
-            this.weightEdit.setText(String.valueOf(bodyMeasure4.getBodyMeasure()));
+            showValue(this.weightEdit, com.easyfitness.utils.Units.measureToDisplay(getContext(), BodyPart.WEIGHT, bodyMeasure4.getBodyMeasure()));
             int size = getProfil().getSize();
             if (size == 0) {
-                this.imcText.setText("-");
+                this.imcText.setText("");
                 this.imcRank.setText(R.string.no_size_available);
-                this.ffmiText.setText("-");
+                this.ffmiText.setText("");
                 this.ffmiRank.setText(R.string.no_size_available);
             } else {
                 float calculateImc = calculateImc(bodyMeasure4.getBodyMeasure(), size);
@@ -283,34 +305,34 @@ public class WeightFragment extends Fragment {
                     } else if (getProfil().getGender() == 3) {
                         this.ffmiRank.setText(getFfmiTextForMen(calculateFfmi));
                     } else {
-                        this.ffmiRank.setText("no gender defined");
+                        this.ffmiRank.setText(R.string.no_gender_defined);
                     }
                 } else {
-                    this.ffmiText.setText("-");
+                    this.ffmiText.setText("");
                     this.ffmiRank.setText(R.string.no_fat_available);
                 }
             }
         } else {
-            this.weightEdit.setText("-");
-            this.imcText.setText("-");
+            showEmpty(this.weightEdit);
+            this.imcText.setText("");
             this.imcRank.setText(R.string.no_weight_available);
-            this.ffmiText.setText("-");
+            this.ffmiText.setText("");
             this.ffmiRank.setText(R.string.no_weight_available);
         }
         if (bodyMeasure != null) {
-            this.waterEdit.setText(String.valueOf(bodyMeasure.getBodyMeasure()));
+            showValue(this.waterEdit, com.easyfitness.utils.Units.measureToDisplay(getContext(), BodyPart.WATER, bodyMeasure.getBodyMeasure()));
         } else {
-            this.waterEdit.setText("-");
+            showEmpty(this.waterEdit);
         }
         if (bodyMeasure2 != null) {
-            this.fatEdit.setText(String.valueOf(bodyMeasure2.getBodyMeasure()));
+            showValue(this.fatEdit, com.easyfitness.utils.Units.measureToDisplay(getContext(), BodyPart.FAT, bodyMeasure2.getBodyMeasure()));
         } else {
-            this.fatEdit.setText("-");
+            showEmpty(this.fatEdit);
         }
         if (bodyMeasure3 != null) {
-            this.musclesEdit.setText(String.valueOf(bodyMeasure3.getBodyMeasure()));
+            showValue(this.musclesEdit, com.easyfitness.utils.Units.measureToDisplay(getContext(), BodyPart.MUSCLES, bodyMeasure3.getBodyMeasure()));
         } else {
-            this.musclesEdit.setText("-");
+            showEmpty(this.musclesEdit);
         }
     }
 

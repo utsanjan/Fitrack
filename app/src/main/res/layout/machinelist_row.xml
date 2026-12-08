@@ -1,62 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:padding="6dp"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="?android:attr/listPreferredItemHeight">
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="8dp">
+
     <TextView
         android:id="@+id/LIST_MACHINE_ID"
-        android:visibility="gone"
-        android:layout_width="match_parent"
-        android:layout_height="26dp"
-        android:singleLine="true"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentEnd="true"/>
-    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/LIST_MACHINE_PHOTO"
-        android:background="@color/background_even"
-        android:layout_width="45dp"
-        android:layout_height="match_parent"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/colorSurfaceContainerHighest"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
         android:src="@drawable/ic_machine"
-        android:scaleType="fitCenter"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentBottom="true"
-        android:layout_marginEnd="6dp"/>
-    <com.github.ivbaranov.mfb.MaterialFavoriteButton
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/LIST_MACHINE_NAME"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            android:id="@+id/LIST_MACHINE_SHORT_DESCRIPTION"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <com.easyfitness.utils.FavoriteButton
         android:id="@+id/LIST_MACHINE_FAVORITE"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_alignParentEnd="true"
-        app:mfb_animate_favorite="true"
-        app:mfb_animate_unfavorite="true"
-        app:mfb_bounce_duration="700"
-        app:mfb_color="black"
-        app:mfb_rotation_angle="216"
-        app:mfb_rotation_duration="400"
-        app:mfb_type="star"/>
-    <TextView
-        android:textSize="12sp"
-        android:ellipsize="marquee"
-        android:id="@+id/LIST_MACHINE_SHORT_DESCRIPTION"
-        android:layout_width="wrap_content"
-        android:layout_height="26dp"
-        android:text="@string/description"
-        android:singleLine="true"
-        android:layout_alignParentBottom="true"
-        android:layout_toStartOf="@+id/LIST_MACHINE_FAVORITE"
-        android:layout_toEndOf="@+id/LIST_MACHINE_PHOTO"
-        android:layout_alignParentEnd="false"/>
-    <TextView
-        android:textSize="16sp"
-        android:gravity="center_vertical"
-        android:id="@+id/LIST_MACHINE_NAME"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Example application"
-        android:layout_above="@+id/LIST_MACHINE_SHORT_DESCRIPTION"
-        android:layout_alignParentTop="true"
-        android:layout_alignWithParentIfMissing="true"
-        android:layout_toStartOf="@+id/LIST_MACHINE_FAVORITE"
-        android:layout_toEndOf="@+id/LIST_MACHINE_PHOTO"
-        android:layout_alignParentEnd="false"/>
-</RelativeLayout>
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:focusable="false"
+        android:focusableInTouchMode="false" />
+</LinearLayout>

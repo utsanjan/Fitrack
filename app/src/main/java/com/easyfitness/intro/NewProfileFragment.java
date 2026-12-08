@@ -10,7 +10,6 @@ import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.EditText;
 import com.easyfitness.utils.AppDialog;
-import com.easyfitness.DatePickerDialogFragment;
 import com.easyfitness.MainActivity;
 import com.easyfitness.R;
 import com.easyfitness.DAO.DAOProfil;
@@ -33,7 +32,6 @@ public class NewProfileFragment extends SlideFragment {
     private MainActivity motherActivity;
     private boolean mProfilCreated = false;
     private final View.OnClickListener clickCreateButton = new AnonymousClass1();
-    private DatePickerDialogFragment mDateFrag = null;
     private DatePickerDialog.OnDateSetListener dateSet = new DatePickerDialog.OnDateSetListener() { // from class: com.easyfitness.intro.NewProfileFragment.2
         @Override // android.app.DatePickerDialog.OnDateSetListener
         public void onDateSet(DatePicker datePicker, int i, int i2, int i3) {
@@ -51,12 +49,14 @@ public class NewProfileFragment extends SlideFragment {
         public void onClick(View view) {
             DAOProfil dAOProfil = new DAOProfil(view.getContext());
             if (NewProfileFragment.this.mName.getText().toString().isEmpty()) {
-                AppToast.warningToast(NewProfileFragment.this.getActivity(), NewProfileFragment.this.getResources().getText(R.string.fillNameField).toString(), 80, AppToast.LENGTH_SHORT);
+                // Point at the field itself rather than a toast that covers the bottom buttons.
+                NewProfileFragment.this.showNameError(true);
+                NewProfileFragment.this.mName.requestFocus();
                 return;
             }
             int size;
             try {
-                size = !NewProfileFragment.this.mSize.getText().toString().isEmpty() ? Double.valueOf(NewProfileFragment.this.mSize.getText().toString()).intValue() : 0;
+                size = com.easyfitness.utils.Units.heightFromInput(view.getContext(), NewProfileFragment.this.mSize.getText().toString());
             } catch (NumberFormatException unused) {
                 size = 0;
             }
@@ -70,18 +70,16 @@ public class NewProfileFragment extends SlideFragment {
             }
             Profile profile = new Profile(NewProfileFragment.this.mName.getText().toString(), size, DateConverter.editToDate(NewProfileFragment.this.mBirthday.getText().toString()), gender);
             dAOProfil.addProfil(profile);
-            new AppDialog(NewProfileFragment.this.getContext(), 2).setTitleText(profile.getName()).setContentText(NewProfileFragment.this.getContext().getResources().getText(R.string.profileCreated).toString()).setConfirmClickListener(new AppDialog.OnSweetClickListener() {
-                @Override // com.easyfitness.utils.AppDialog.OnSweetClickListener
-                public final void onClick(AppDialog sweetAlertDialog) {
-                    AnonymousClass1.this.lambda$onClick$0$NewProfileFragment$1(sweetAlertDialog);
-                }
-            }).show();
             NewProfileFragment.this.mProfilCreated = true;
-        }
-
-        public /* synthetic */ void lambda$onClick$0$NewProfileFragment$1(AppDialog sweetAlertDialog) {
+            // No "Profile created" pop-up: go straight into the app.
             NewProfileFragment.this.nextSlide();
         }
+    }
+
+    private void showNameError(boolean show) {
+        android.view.ViewParent p = this.mName.getParent();
+        while (p != null && !(p instanceof com.google.android.material.textfield.TextInputLayout)) p = p.getParent();
+        if (p != null) ((com.google.android.material.textfield.TextInputLayout) p).setError(show ? getString(R.string.fillNameField) : null);
     }
 
     public static NewProfileFragment newInstance() {
@@ -89,10 +87,7 @@ public class NewProfileFragment extends SlideFragment {
     }
 
     private void showDatePickerFragment() {
-        if (this.mDateFrag == null) {
-            this.mDateFrag = DatePickerDialogFragment.newInstance(this.dateSet);
-        }
-        this.mDateFrag.show(getActivity().getFragmentManager().beginTransaction(), "dialog");
+        com.easyfitness.utils.M3Pickers.showDate(getActivity(), this.dateSet);
     }
 
     @Override // androidx.fragment.app.Fragment
@@ -100,6 +95,7 @@ public class NewProfileFragment extends SlideFragment {
         View inflate = layoutInflater.inflate(R.layout.introfragment_newprofile, viewGroup, false);
         this.mName = (EditText) inflate.findViewById(R.id.profileName);
         this.mSize = (EditText) inflate.findViewById(R.id.profileSize);
+        ((com.google.android.material.textfield.TextInputLayout) inflate.findViewById(R.id.profileSizeLayout)).setHint(com.easyfitness.utils.Units.heightLabel(inflate.getContext()));
         this.mBirthday = (EditText) inflate.findViewById(R.id.profileBirthday);
         this.mBtCreate = (Button) inflate.findViewById(R.id.create_newprofil);
         this.mRbMale = (android.widget.CompoundButton) inflate.findViewById(R.id.radioButtonMale);
@@ -111,7 +107,13 @@ public class NewProfileFragment extends SlideFragment {
                 NewProfileFragment.this.lambda$onCreateView$0$NewProfileFragment(view, z);
             }
         });
+        this.mBirthday.setOnClickListener(v -> showDatePickerFragment()); // focus alone only fires once
         this.mBtCreate.setOnClickListener(this.clickCreateButton);
+        this.mName.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) { }
+            @Override public void onTextChanged(CharSequence c, int a, int b, int d) { if (c.length() > 0) showNameError(false); }
+            @Override public void afterTextChanged(android.text.Editable e) { }
+        });
         getIntroActivity().addOnNavigationBlockedListener(new OnNavigationBlockedListener() { // from class: com.easyfitness.intro.-$$Lambda$NewProfileFragment$M-lHAFKb5tpBPQJDxOqF1NvFai4
             @Override // com.heinrichreimersoftware.materialintro.app.OnNavigationBlockedListener
             public final void onNavigationBlocked(int i, int i2) {

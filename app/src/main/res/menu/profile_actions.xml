@@ -1,18 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:id="@+id/create_newprofil"
-        android:title="@string/profil_create_new"/>
-    <item
-        android:id="@+id/change_profil"
-        android:title="@string/profil_change"/>
-    <item
-        android:id="@+id/rename_profil"
-        android:title="@string/renameProfilTitle"/>
-    <item
-        android:id="@+id/delete_profil"
-        android:title="@string/profil_delete"/>
-    <item
-        android:id="@+id/param_profil"
-        android:title="@string/profile_page"/>
+    <group android:id="@+id/profile_group_view">
+        <item
+            android:id="@+id/param_profil"
+            android:icon="@drawable/ic_sym_person"
+            android:title="@string/profile_page"/>
+    </group>
+    <group android:id="@+id/profile_group_manage">
+        <item
+            android:id="@+id/change_profil"
+            android:icon="@drawable/ic_sym_switch_account"
+            android:title="@string/profil_change"/>
+        <item
+            android:id="@+id/create_newprofil"
+            android:icon="@drawable/ic_sym_person_add"
+            android:title="@string/profil_create_new"/>
+        <item
+            android:id="@+id/rename_profil"
+            android:icon="@drawable/ic_sym_edit"
+            android:title="@string/renameProfilTitle"/>
+        <item
+            android:id="@+id/delete_profil"
+            android:icon="@drawable/ic_sym_delete"
+            android:title="@string/profil_delete"/>
+    </group>
 </menu>

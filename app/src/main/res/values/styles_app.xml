@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ShapeAppearance.App.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Widget.App.PlayerButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:tint">?attr/colorOnSurfaceVariant</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <!-- Mini player: secondary controls are compact, the play button is a filled primary circle. -->
+    <style name="Widget.App.PlayerButton.Small" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:tint">?attr/colorOnSurfaceVariant</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="Widget.App.PlayerButton.Play" parent="">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_marginStart">2dp</item>
+        <item name="android:layout_marginEnd">2dp</item>
+        <item name="android:background">@drawable/bg_player_play</item>
+        <item name="android:tint">?attr/colorOnPrimary</item>
+        <item name="android:scaleType">center</item>
+            </style>
+
+    <style name="Widget.App.AppBarIconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_gravity">end|center_vertical</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:tint">@color/on_app_bar</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <!-- Segments of a MaterialButtonToggleGroup (M3 segmented button); SegmentedButtons puts the check icon on the selected one. -->
+    <style name="Widget.App.SegmentedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">4dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="iconTint">?attr/colorOnSecondaryContainer</item>
+    </style>
+
+    <!-- All in-app messages (AppToast): M3 snackbar with 16dp corners, floating 12dp from the edges, matching the app's rounded cards. -->
+    <style name="Widget.App.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearance">@style/ShapeAppearance.App.Snackbar</item>
+        <item name="android:layout_margin">12dp</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Snackbar" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="Widget.App.Snackbar.TextView" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:maxLines">3</item>
+    </style>
+
+    <!-- Avatar placeholder in the blue app bar: the app bar makes icons white, which vanish on the light container; use its "on" colour. -->
+    <style name="ThemeOverlay.App.Avatar" parent="">
+        <item name="colorControlNormal">?attr/colorOnPrimaryContainer</item>
+    </style>
+    <!-- Main action on a screen (Add, Create profile): filled, 56dp tall, icon before the label. -->
+    <style name="Widget.App.Button.Primary" parent="Widget.Material3.Button.Icon">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+    </style>
+
+    <!-- Icon-only main action beside a field (body measures): filled, no insets, icon centred. -->
+    <style name="Widget.App.Button.IconPrimary" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerLarge</item>
+    </style>
+
+    <!-- Borderless icon buttons inside cards (lists, help, expand): 48dp, the minimum touch target. -->
+    <style name="Widget.App.IconButton" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+        <item name="tint">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- Confirmation dialogs for actions that delete data: red confirm button and icon. -->
+    <style name="ThemeOverlay.App.DestructiveDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.App.Button.DestructiveDialog</item>
+        <item name="materialAlertDialogTitleIconStyle">@style/Widget.App.DestructiveDialog.Icon</item>
+    </style>
+
+    <style name="Widget.App.Button.DestructiveDialog" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">?attr/colorError</item>
+        <item name="rippleColor">@color/destructive_ripple</item>
+    </style>
+
+    <style name="Widget.App.DestructiveDialog.Icon" parent="MaterialAlertDialog.Material3.Title.Icon">
+        <item name="android:tint">?attr/colorError</item>
+    </style>
+
+</resources>

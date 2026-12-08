@@ -37,6 +37,9 @@ public class Graph {
         ZOOM_WEEK
     }
 
+    private android.graphics.Typeface appFont;
+    private int axisTextColor;
+
     public Graph(Context context, LineChart lineChart, String str) {
         this.mChart = null;
         this.mChartName = null;
@@ -47,13 +50,30 @@ public class Graph {
         this.mChart.setHorizontalScrollBarEnabled(true);
         this.mChart.setVerticalScrollBarEnabled(true);
         this.mChart.setAutoScaleMinMaxEnabled(true);
-        this.mChart.setDrawBorders(true);
+        this.mChart.setDrawBorders(false);
+        this.mChart.setNoDataText(context.getString(R.string.chart_empty));
+        this.mChart.setNoDataTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
+        this.mChart.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        this.mChart.setGridBackgroundColor(android.graphics.Color.TRANSPARENT);
+        final int axisText = themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant);
+        final int gridColor = themeColor(com.google.android.material.R.attr.colorOutlineVariant);
+        this.axisTextColor = axisText;
         this.mChart.setMarker(new CustomMarkerView(this.mChart.getContext(), R.layout.graph_markerview, this.mChart));
         this.mContext = context;
         this.mChart.getLegend().setEnabled(false);
+        // Charts draw their own text: give them the app typeface too.
+        android.graphics.Typeface appFont = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.google_sans_flex);
+        if (appFont != null) {
+            this.mChart.setNoDataTextTypeface(appFont);
+            this.mChart.getXAxis().setTypeface(appFont);
+            this.mChart.getAxisLeft().setTypeface(appFont);
+        }
+        this.appFont = appFont;
         XAxis xAxis = this.mChart.getXAxis();
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
-        xAxis.setTextColor(ColorTemplate.getHoloBlue());
+        xAxis.setTextColor(axisText);
+        xAxis.setGridColor(gridColor);
+        xAxis.setAxisLineColor(gridColor);
         xAxis.setDrawAxisLine(true);
         xAxis.setDrawGridLines(true);
         xAxis.setCenterAxisLabels(false);
@@ -69,7 +89,9 @@ public class Graph {
         });
         YAxis axisLeft = this.mChart.getAxisLeft();
         axisLeft.setPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART);
-        axisLeft.setTextColor(ColorTemplate.getHoloBlue());
+        axisLeft.setTextColor(axisText);
+        axisLeft.setGridColor(gridColor);
+        axisLeft.setAxisLineColor(gridColor);
         axisLeft.setDrawGridLines(true);
         axisLeft.setGranularityEnabled(true);
         axisLeft.setGranularity(0.5f);
@@ -87,23 +109,55 @@ public class Graph {
         lineDataSet.setLineWidth(3.0f);
         lineDataSet.setCircleRadius(4.0f);
         lineDataSet.setDrawFilled(true);
-        if (Utils.getSDKInt() >= 18) {
-            lineDataSet.setFillDrawable(ContextCompat.getDrawable(this.mContext, R.drawable.fade_blue));
-        } else {
-            lineDataSet.setFillColor(ColorTemplate.getHoloBlue());
-        }
-        lineDataSet.setFillAlpha(100);
-        lineDataSet.setColor(this.mContext.getResources().getColor(R.color.toolbar_background));
-        lineDataSet.setCircleColor(this.mContext.getResources().getColor(R.color.toolbar_background));
+        int primary = themeColor(androidx.appcompat.R.attr.colorPrimary);
+        // Primary-tinted fade under the line (M3 chart style).
+        lineDataSet.setFillDrawable(new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{androidx.core.graphics.ColorUtils.setAlphaComponent(primary, 0x66), android.graphics.Color.TRANSPARENT}));
+        lineDataSet.setColor(primary);
+        lineDataSet.setCircleColor(primary);
+        lineDataSet.setCircleColorHole(themeColor(com.google.android.material.R.attr.colorSurfaceContainerLow));
+        lineDataSet.setValueTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface));
+        if (this.appFont != null) lineDataSet.setValueTypeface(this.appFont);
+        lineDataSet.setHighLightColor(themeColor(com.google.android.material.R.attr.colorTertiary));
         LineData lineData = new LineData(lineDataSet);
+        // Label a point only where the value changes (and the last point): runs of equal values sit side by side
+        // at the same height, so their labels would run into each other.
+        final java.util.Set<Entry> labelled = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (int i = 0; i < arrayList.size(); i++) {
+            if (i == 0 || i == arrayList.size() - 1 || arrayList.get(i).getY() != arrayList.get(i - 1).getY()) {
+                labelled.add(arrayList.get(i));
+            }
+        }
         lineData.setValueFormatter(new IValueFormatter() { // from class: com.easyfitness.graph.Graph.2
             private DecimalFormat mFormat = new DecimalFormat("#.##");
 
             @Override // com.github.mikephil.charting.formatter.IValueFormatter
             public String getFormattedValue(float f, Entry entry, int i, ViewPortHandler viewPortHandler) {
-                return this.mFormat.format(f);
+                return labelled.contains(entry) ? this.mFormat.format(f) : "";
             }
         });
+        lineData.setValueTextSize(11f);
+        // One value (or all equal): the auto range would be a meaningless 49.5-51, so show it from 0 with some headroom.
+        YAxis y = this.mChart.getAxisLeft();
+        float min = lineDataSet.getYMin(), max = lineDataSet.getYMax();
+        if (max - min < 0.0001f && min >= 0f) {
+            y.setAxisMinimum(0f);
+            y.setAxisMaximum(max > 0f ? max * 1.25f : 1f);
+        } else {
+            y.resetAxisMinimum();
+            y.resetAxisMaximum();
+            y.setSpaceTop(15f);
+            y.setSpaceBottom(15f);
+        }
+        // Pad the x range so the first and last value labels don't sit on the axis or get clipped.
+        float xPad = Math.max((lineDataSet.getXMax() - lineDataSet.getXMin()) * 0.04f, 0.5f);
+        this.mChart.getXAxis().setSpaceMin(xPad);
+        this.mChart.getXAxis().setSpaceMax(xPad);
+        // The caption is set by the caller after construction: theme it here so it is readable in dark mode.
+        if (this.mChart.getDescription() != null) {
+            this.mChart.getDescription().setTextColor(this.axisTextColor);
+        }
         this.mChart.setData(lineData);
         this.mChart.invalidate();
     }
@@ -173,5 +227,9 @@ public class Graph {
             }
         }
         this.mChart.invalidate();
+    }
+
+    private int themeColor(int attr) {
+        return com.google.android.material.color.MaterialColors.getColor(this.mChart, attr);
     }
 }

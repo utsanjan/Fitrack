@@ -30,7 +30,11 @@ public class DAOBase {
         return readableDatabase;
     }
 
+    /**
+     * No-op. The helper is a process-wide singleton shared by every DAO and thread; closing it here
+     * made other screens (or a background import/export) fail with "connection pool has been closed".
+     * SQLite releases it when the process ends.
+     */
     public void close() {
-        this.dbHelper.close();
     }
 }

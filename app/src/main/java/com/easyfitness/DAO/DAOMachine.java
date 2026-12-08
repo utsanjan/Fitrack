@@ -127,7 +127,7 @@ public class DAOMachine extends DAOBase {
     public void deleteAllEmptyExercises() {
         SQLiteDatabase writableDatabase = getWritableDatabase();
         writableDatabase.delete(TABLE_NAME, "name = ?", new String[]{""});
-        writableDatabase.close();
+        // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
     }
 
     public ArrayList<Machine> getAllMachinesArray() {
@@ -176,14 +176,14 @@ public class DAOMachine extends DAOBase {
         if (machine != null) {
             SQLiteDatabase writableDatabase = getWritableDatabase();
             writableDatabase.delete(TABLE_NAME, "_id = ?", new String[]{String.valueOf(machine.getId())});
-            writableDatabase.close();
+            // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
         }
     }
 
     public void delete(long j) {
         SQLiteDatabase writableDatabase = getWritableDatabase();
         writableDatabase.delete(TABLE_NAME, "_id = ?", new String[]{String.valueOf(j)});
-        writableDatabase.close();
+        // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
     }
 
     public int getCount() {

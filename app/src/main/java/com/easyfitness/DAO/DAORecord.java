@@ -91,7 +91,7 @@ public class DAORecord extends DAOBase {
     public void deleteRecord(long j) {
         SQLiteDatabase writableDatabase = getWritableDatabase();
         writableDatabase.delete(TABLE_NAME, "_id = ?", new String[]{String.valueOf(j)});
-        writableDatabase.close();
+        // The database is a process-wide singleton: keep it open (closing it breaks concurrent users).
     }
 
     public IRecord getRecord(long j) {
@@ -271,7 +271,7 @@ public class DAORecord extends DAOBase {
                     e.printStackTrace();
                     date = new Date();
                 }
-                DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(this.mContext.getApplicationContext());
+                DateFormat dateFormat = com.easyfitness.utils.DateConverter.displayDateFormat();
                 dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
                 arrayList.add(dateFormat.format(date));
             } while (this.mCursor.moveToNext());

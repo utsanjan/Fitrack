@@ -1,19 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <PreferenceCategory android:title="@string/pref_bodybuilding_setting">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="@string/pref_bodybuilding_setting"
+        app:iconSpaceReserved="false">
         <androidx.preference.ListPreference
+            android:defaultValue="0"
             android:entries="@array/fonte_units"
-            android:title="@string/pref_preferredUnitTitle"
+            android:entryValues="@array/fonte_unitsEnum"
             android:key="defaultUnit"
             android:summary=""
-            android:defaultValue="0"
-            android:entryValues="@array/fonte_unitsEnum"/>
+            android:title="@string/pref_preferredUnitTitle"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="keepScreenOn"
+            android:summary="@string/pref_keep_screen_on_summary"
+            android:title="@string/pref_keep_screen_on"
+            android:widgetLayout="@layout/pref_material_switch"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
-    <PreferenceCategory android:title="@string/pref_ui_setting">
-        <CheckBoxPreference
-            android:title="@string/pref_show_mp3_player"
+
+    <PreferenceCategory
+        android:title="@string/pref_rest_section"
+        app:iconSpaceReserved="false">
+        <!-- Entries (e.g. "1 min 30 s") are built in SettingsFragment from these values. -->
+        <androidx.preference.ListPreference
+            android:defaultValue="60"
+            android:entryValues="@array/rest_time_values"
+            android:key="restDefault"
+            android:title="@string/pref_rest_default"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="restVibrate"
+            android:title="@string/pref_rest_vibrate"
+            android:widgetLayout="@layout/pref_material_switch"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="restSound"
+            android:title="@string/pref_rest_sound"
+            android:widgetLayout="@layout/pref_material_switch"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/pref_units_section"
+        app:iconSpaceReserved="false">
+        <androidx.preference.ListPreference
+            android:defaultValue="cm"
+            android:entries="@array/height_units"
+            android:entryValues="@array/height_units_values"
+            android:key="heightUnit"
+            android:title="@string/pref_height_unit"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <androidx.preference.ListPreference
+            android:defaultValue="km"
+            android:entries="@array/distance_units"
+            android:entryValues="@array/distance_units_values"
+            android:key="distanceUnit"
+            android:title="@string/pref_distance_unit"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/pref_ui_setting"
+        app:iconSpaceReserved="false">
+        <androidx.preference.ListPreference
+            android:defaultValue="system"
+            android:entries="@array/theme_modes"
+            android:entryValues="@array/theme_modes_values"
+            android:key="appTheme"
+            android:title="@string/pref_theme_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
             android:key="prefShowMP3"
             android:summary="@string/pref_show_mp3_player_summary"
-            android:defaultValue="false"/>
+            android:title="@string/pref_show_mp3_player"
+            android:widgetLayout="@layout/pref_material_switch"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/pref_general_section"
+        app:iconSpaceReserved="false">
+        <!-- Shown on Android 13+ only (per-app language is a system setting there). -->
+        <Preference
+            android:key="language"
+            android:summary="@string/pref_language_summary"
+            android:title="@string/pref_language"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="notifications"
+            android:summary="@string/pref_notifications_summary"
+            android:title="@string/pref_notifications"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/pref_data_section"
+        app:iconSpaceReserved="false">
+        <Preference
+            android:key="exportData"
+            android:summary="@string/pref_export_summary"
+            android:title="@string/pref_export"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="importData"
+            android:summary="@string/pref_import_summary"
+            android:title="@string/pref_import"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="deleteAllData"
+            android:summary="@string/pref_delete_all_summary"
+            android:title="@string/pref_delete_all"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

@@ -33,14 +33,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
             <TextView
-                android:textAppearance="@style/TextAppearance.AppCompat.Headline"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall"
                 android:gravity="center"
                 android:id="@+id/mi_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"/>
+                android:fontFamily="@font/google_sans_flex_medium"/>
             <TextView
-                android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+                android:textAppearance="@style/TextAppearance.App.Description"
                 android:gravity="center"
                 android:id="@+id/mi_description"
                 android:layout_width="match_parent"

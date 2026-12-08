@@ -1,12 +1,12 @@
 package com.easyfitness;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
-import android.os.Environment;
 import android.preference.PreferenceManager;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -15,7 +15,6 @@ import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.ListAdapter;
 import android.widget.ListView;
-import android.widget.PopupMenu;
 import android.widget.Toast;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -42,10 +41,8 @@ import com.easyfitness.fonte.FontesPagerFragment;
 import com.easyfitness.intro.MainIntroActivity;
 import com.easyfitness.machines.MachineFragment;
 import com.easyfitness.utils.CustomExceptionHandler;
-import com.easyfitness.utils.FileChooserDialog;
 import com.easyfitness.utils.ImageUtil;
 import com.easyfitness.utils.MusicController;
-import com.mikhaellopez.circularimageview.CircularImageView;
 import com.easyfitness.utils.AppToast;
 import com.theartofdev.edmodo.cropper.CropImage;
 import com.theartofdev.edmodo.cropper.CropImageView;
@@ -59,7 +56,6 @@ public class MainActivity extends AppCompatActivity {
     public static String ABOUT = "About";
     public static String BODYTRACKING = "BodyTracking";
     public static String BODYTRACKINGDETAILS = "BodyTrackingDetail";
-    public static String CARDIO = "Cardio";
     public static String FONTES = "Fonte";
     public static String FONTESPAGER = "FontePager";
     public static String GRAPHIC = "Graphics";
@@ -71,15 +67,11 @@ public class MainActivity extends AppCompatActivity {
     public static String SETTINGS = "Settings";
     private static final int TIME_INTERVAL = 2000;
     public static String WEIGHT = "Weight";
-    List<DrawerItem> dataList;
     private long mBackPressed;
-    CustomDrawerAdapter mDrawerAdapter;
     private CharSequence mDrawerTitle;
     private CharSequence mTitle;
     private final int REQUEST_CODE_INTRO = 111;
-    private final int MY_PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE = PointerIconCompat.TYPE_CONTEXT_MENU;
     private FontesPagerFragment mpFontesPagerFrag = null;
-    private CardioFragment mpCardioFrag = null;
     private WeightFragment mpWeightFrag = null;
     private ProfileFragment mpProfileFrag = null;
     private MachineFragment mpMachineFrag = null;
@@ -90,25 +82,42 @@ public class MainActivity extends AppCompatActivity {
     private DAOProfil mDbProfils = null;
     private Profile mCurrentProfile = null;
     private long mCurrentProfilID = -1;
-    private String m_importCVSchosenDir = "";
+    private static final String PREF_EXPORT_TREE = "exportTreeUri";
+    private static final String STATE_FRAGMENT = "currentFragment";
+    private static final String SHORTCUT_PREFIX = "com.utsanjan.fitrack.action.";
+    /** Launcher shortcut to run once the activity is resumed (see res/xml/shortcuts.xml). */
+    private String pendingShortcut = null;
+    private CharSequence restoredTitle = null;
+    private static boolean notificationPermissionAsked = false;
+    private static boolean imagesSwept = false;
+    private final androidx.activity.result.ActivityResultLauncher<String> notificationPermissionLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestPermission(), granted -> { });
+    private static final String STATE_TITLE = "toolbarTitle";
+    private final java.util.concurrent.ExecutorService ioExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private final androidx.activity.result.ActivityResultLauncher<Intent> introLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    initActivity();
+                    this.mIntro014Launched = true;
+                    savePreferences();
+                } else {
+                    finish();
+                }
+            });
+    private final androidx.activity.result.ActivityResultLauncher<android.net.Uri> exportFolderLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(), this::onExportFolderChosen);
+    private final androidx.activity.result.ActivityResultLauncher<String[]> importFilesLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments(), this::onImportFilesChosen);
     private Toolbar top_toolbar = null;
     private DrawerLayout mDrawerLayout = null;
-    private ListView mDrawerList = null;
+    private com.google.android.material.navigation.NavigationView mNavView = null;
     private ActionBarDrawerToggle mDrawerToggle = null;
     private MusicController musicController = new MusicController(this);
-    private CircularImageView roundProfile = null;
+    private android.widget.ImageView roundProfile = null;
     private String mCurrentMachine = "";
     private boolean mIntro014Launched = false;
     private boolean mMigrationBD15done = false;
-    private PopupMenu.OnMenuItemClickListener onMenuItemClick = new PopupMenu.OnMenuItemClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$sxMqT-CkWTtHic9UueXc73lOEVo
-        @Override // android.widget.PopupMenu.OnMenuItemClickListener
-        public final boolean onMenuItemClick(MenuItem menuItem) {
-            return MainActivity.this.lambda$new$2$MainActivity(menuItem);
-        }
-    };
-
-    static /* synthetic */ void lambda$renameProfil$12(DialogInterface dialogInterface, int i) {
-    }
+    private final androidx.appcompat.widget.PopupMenu.OnMenuItemClickListener onMenuItemClick = this::lambda$new$2$MainActivity;
 
     public MainActivity getActivity() {
         return this;
@@ -118,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
         int switchId3 = menuItem.getItemId();
         if (switchId3 == R.id.change_profil) {
                 String[] allProfil = getActivity().mDbProfils.getAllProfil();
-                AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+                AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getActivity());
                 builder.setTitle(getActivity().getResources().getText(R.string.profil_select_profil)).setItems(allProfil, new DialogInterface.OnClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$EJaRBRFa3p082pEofRLuRsFOeOQ
                     @Override // android.content.DialogInterface.OnClickListener
                     public final void onClick(DialogInterface dialogInterface, int i) {
@@ -132,7 +141,7 @@ public class MainActivity extends AppCompatActivity {
                 return true;
         } else if (switchId3 == R.id.delete_profil) {
                 String[] allProfil2 = getActivity().mDbProfils.getAllProfil();
-                AlertDialog.Builder builder2 = new AlertDialog.Builder(getActivity());
+                AlertDialog.Builder builder2 = new MaterialAlertDialogBuilder(getActivity());
                 builder2.setTitle(getActivity().getResources().getText(R.string.profil_select_profil_to_delete)).setItems(allProfil2, new DialogInterface.OnClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$ZSdkrg5eaj__s3KE41nTOUL-9VU
                     @Override // android.content.DialogInterface.OnClickListener
                     public final void onClick(DialogInterface dialogInterface, int i) {
@@ -145,25 +154,9 @@ public class MainActivity extends AppCompatActivity {
                 showFragment(PROFILE);
                 return true;
         } else if (switchId3 == R.id.photo_profil) {
-                String[] strArr = {getActivity().getResources().getString(R.string.camera), getActivity().getResources().getString(R.string.gallery)};
-                AlertDialog.Builder builder3 = new AlertDialog.Builder(getActivity());
-                builder3.setTitle("").setItems(strArr, new DialogInterface.OnClickListener() { // from class: com.easyfitness.MainActivity.1
-                    @Override // android.content.DialogInterface.OnClickListener
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                        ((AlertDialog) dialogInterface).getListView();
-                        if (i == 0) {
-                            CropImage.activity().setGuidelines(CropImageView.Guidelines.ON).start(MainActivity.this.getActivity());
-                        } else {
-                            if (i != 1) {
-                                return;
-                            }
-                            Intent intent = new Intent("android.intent.action.PICK");
-                            intent.setType("image/*");
-                            MainActivity.this.startActivityForResult(intent, 2);
-                        }
-                    }
-                });
-                builder3.show();
+                getActivity().showFragment(PROFILE);
+                getActivity().getSupportFragmentManager().executePendingTransactions();
+                getActivity().getProfileFragment().showPhotoSourceDialog();
                 return true;
         } else if (switchId3 == R.id.rename_profil) {
                 getActivity().renameProfil();
@@ -176,7 +169,7 @@ public class MainActivity extends AppCompatActivity {
     public /* synthetic */ void lambda$null$0$MainActivity(DialogInterface dialogInterface, int i) {
         Object item = ((AlertDialog) dialogInterface).getListView().getAdapter().getItem(i);
         setCurrentProfil(item.toString());
-        AppToast.infoToast(getActivity(), ((Object) getActivity().getResources().getText(R.string.profileSelected)) + " : " + item.toString(), 80, AppToast.LENGTH_LONG);
+        AppToast.infoToast(getActivity(), getString(R.string.profile_switched, item.toString()), 80, AppToast.LENGTH_SHORT);
     }
 
     public /* synthetic */ void lambda$null$1$MainActivity(DialogInterface dialogInterface, int i) {
@@ -186,16 +179,16 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         this.mDbProfils.deleteProfil(this.mDbProfils.getProfil(item.toString()));
-        AppToast.infoToast(getActivity(), getString(R.string.profileDeleted) + ":" + item.toString(), 80, AppToast.LENGTH_LONG);
+        AppToast.infoToast(getActivity(), getString(R.string.profile_deleted_named, item.toString()), 80, AppToast.LENGTH_SHORT);
     }
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, android.app.Activity
     public void onCreate(Bundle bundle) {
+        // Theme from Settings, set on this activity before it is created (see restartForTheme).
+        getDelegate().setLocalNightMode(FitrackApp.modeFor(FitrackApp.savedTheme(this)));
         androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         // Edge-to-edge (mandatory from Android 15): light icons over the app bar, automatic for the nav bar.
-        androidx.activity.EdgeToEdge.enable(this,
-                androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-                androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT));
+        enableEdgeToEdge();
         super.onCreate(bundle);
         setContentView(R.layout.activity_main);
         applyWindowInsets();
@@ -207,9 +200,6 @@ public class MainActivity extends AppCompatActivity {
         if (bundle == null) {
             if (this.mpFontesPagerFrag == null) {
                 this.mpFontesPagerFrag = FontesPagerFragment.newInstance(FONTESPAGER, 6);
-            }
-            if (this.mpCardioFrag == null) {
-                this.mpCardioFrag = CardioFragment.newInstance(CARDIO, 4);
             }
             if (this.mpWeightFrag == null) {
                 this.mpWeightFrag = WeightFragment.newInstance(WEIGHT, 5);
@@ -231,13 +221,16 @@ public class MainActivity extends AppCompatActivity {
             }
         } else {
             this.mpFontesPagerFrag = (FontesPagerFragment) getSupportFragmentManager().getFragment(bundle, FONTESPAGER);
-            this.mpCardioFrag = (CardioFragment) getSupportFragmentManager().getFragment(bundle, CARDIO);
             this.mpWeightFrag = (WeightFragment) getSupportFragmentManager().getFragment(bundle, WEIGHT);
             this.mpProfileFrag = (ProfileFragment) getSupportFragmentManager().getFragment(bundle, PROFILE);
             this.mpSettingFrag = (SettingsFragment) getSupportFragmentManager().getFragment(bundle, SETTINGS);
             this.mpAboutFrag = (AboutFragment) getSupportFragmentManager().getFragment(bundle, ABOUT);
             this.mpMachineFrag = (MachineFragment) getSupportFragmentManager().getFragment(bundle, MACHINES);
             this.mpBodyPartListFrag = (BodyPartListFragment) getSupportFragmentManager().getFragment(bundle, BODYTRACKING);
+            // Restore what the user was looking at (e.g. after a dark-mode switch).
+            this.currentFragmentName = bundle.getString(STATE_FRAGMENT, "");
+            // Applied in onPostCreate: Activity.onPostCreate resets the toolbar to the app label.
+            this.restoredTitle = bundle.getCharSequence(STATE_TITLE);
         }
         loadPreferences();
         DatabaseHelper.renameOldDatabase(this);
@@ -271,32 +264,53 @@ public class MainActivity extends AppCompatActivity {
             Thread.setDefaultUncaughtExceptionHandler(new CustomExceptionHandler(file.getAbsolutePath()));
         }
         if (bundle == null) {
+            this.pendingShortcut = getIntent() != null ? getIntent().getAction() : null;
             showFragment(FONTESPAGER, false);
             this.currentFragmentName = FONTESPAGER;
+            // The first screen is Workout: name it, as the drawer does when you pick it.
+            if (this.restoredTitle == null) this.restoredTitle = getText(R.string.menu_Workout);
         }
-        this.dataList = new ArrayList();
+        // Once per process start: unsaved photo edits never survive a process restart, so nothing in use is lost.
+        if (!imagesSwept) {
+            imagesSwept = true;
+            final android.content.Context appContext = getApplicationContext();
+            this.ioExecutor.execute(() -> ImageUtil.deleteUnusedImages(appContext));
+        }
         this.mDrawerLayout = (DrawerLayout) findViewById(R.id.drawer_layout);
-        this.mDrawerList = (ListView) findViewById(R.id.left_drawer);
-        this.dataList.add(new DrawerItem("TITLE", R.drawable.ic_profile_black, true));
-        this.dataList.add(new DrawerItem(getResources().getString(R.string.menu_Workout), R.drawable.ic_barbell, true));
-        this.dataList.add(new DrawerItem(getResources().getString(R.string.MachinesLabel), R.drawable.ic_machine, true));
-        this.dataList.add(new DrawerItem(getResources().getString(R.string.weightMenuLabel), R.drawable.ic_scale, true));
-        this.dataList.add(new DrawerItem(getResources().getString(R.string.bodytracking), R.drawable.ic_measuring_tape, true));
-        this.dataList.add(new DrawerItem(getResources().getString(R.string.SettingLabel), R.drawable.ic_params, true));
-        this.dataList.add(new DrawerItem(getResources().getString(R.string.AboutLabel), R.drawable.ic_action_info_outline, true));
-        CustomDrawerAdapter customDrawerAdapter = new CustomDrawerAdapter(this, R.layout.custom_drawer_item, this.dataList);
-        this.mDrawerAdapter = customDrawerAdapter;
-        this.mDrawerList.setAdapter((ListAdapter) customDrawerAdapter);
-        this.roundProfile = (CircularImageView) this.top_toolbar.findViewById(R.id.imageProfile);
+        this.mNavView = (com.google.android.material.navigation.NavigationView) findViewById(R.id.nav_view);
+        syncDrawerSelection(this.currentFragmentName);
+        // Status-bar icons: light over the blue app bar, dark over the open (light) drawer.
+        this.mDrawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+            @Override
+            public void onDrawerSlide(View drawerView, float slideOffset) {
+                boolean lightTheme = getResources().getBoolean(R.bool.light_system_bars);
+                androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                        .setAppearanceLightStatusBars(lightTheme && slideOffset > 0.5f);
+            }
+        });
+        this.roundProfile = (android.widget.ImageView) this.top_toolbar.findViewById(R.id.imageProfile);
         this.mDrawerToggle = new ActionBarDrawerToggle(this, this.mDrawerLayout, this.top_toolbar, R.string.drawer_open, R.string.drawer_close);
-        this.mDrawerList.setOnItemClickListener(new DrawerItemClickListener());
+        final DrawerItemClickListener drawerItemClickListener = new DrawerItemClickListener();
+        this.mNavView.setNavigationItemSelectedListener(item -> {
+            drawerItemClickListener.onItemClick(null, null, drawerPositionForMenuId(item.getItemId()), 0L);
+            return true;
+        });
+        final View navHeader = this.mNavView.getHeaderView(0);
+        final int navHeaderTop = navHeader.getPaddingTop();
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(navHeader, (hv, insets) -> {
+            int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout()).top;
+            hv.setPadding(hv.getPaddingLeft(), navHeaderTop + top, hv.getPaddingRight(), hv.getPaddingBottom());
+            return insets;
+        });
+        this.mNavView.getHeaderView(0).setOnClickListener(v -> drawerItemClickListener.onItemClick(null, null, 0, 0L));
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(true);
         this.musicController.initView();
         if (this.mIntro014Launched) {
             return;
         }
-        startActivityForResult(new Intent(this, (Class<?>) MainIntroActivity.class), 111);
+        this.introLauncher.launch(new Intent(this, (Class<?>) MainIntroActivity.class));
     }
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
@@ -308,6 +322,48 @@ public class MainActivity extends AppCompatActivity {
         showMP3Toolbar(PreferenceManager.getDefaultSharedPreferences(getBaseContext()).getBoolean("prefShowMP3", false));
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        this.pendingShortcut = intent.getAction();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateExitConfirmCallback();
+        applyKeepScreenOn(PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SettingsFragment.PREF_KEEP_SCREEN_ON, false));
+        String action = this.pendingShortcut;
+        this.pendingShortcut = null;
+        if (action == null || !action.startsWith(SHORTCUT_PREFIX) || !this.mIntro014Launched || this.mNavView == null) return;
+        String which = action.substring(SHORTCUT_PREFIX.length());
+        if (which.equals("STOPWATCH")) { // opens over whatever screen is showing
+            new ChronoDialogbox(this).show();
+            return;
+        }
+        // Back to the root screen first, so the shortcut's screen isn't hidden behind a details page.
+        getSupportFragmentManager().popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        DrawerItemClickListener drawer = new DrawerItemClickListener();
+        switch (which) {
+            case "WORKOUT": drawer.onItemClick(null, null, 1, 0L); break;
+            case "WEIGHT": drawer.onItemClick(null, null, 3, 0L); break;
+            case "SETTINGS": drawer.onItemClick(null, null, drawerPositionForMenuId(R.id.nav_settings), 0L); break;
+            default: break;
+        }
+    }
+
+    /**
+     * Android 13+: asks once per launch for the notification permission ("rest is over", music controls).
+     * After the user has declined twice the system no longer shows the prompt.
+     */
+    public void requestNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT < 33 || notificationPermissionAsked
+                || com.easyfitness.utils.AppNotifications.canPost(this)) return;
+        notificationPermissionAsked = true;
+        this.notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS);
+    }
+
     @Override // android.app.Activity
     public void onRestoreInstanceState(Bundle bundle) {
         super.onRestoreInstanceState(bundle);
@@ -316,11 +372,10 @@ public class MainActivity extends AppCompatActivity {
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, android.app.Activity
     protected void onSaveInstanceState(Bundle bundle) {
         super.onSaveInstanceState(bundle);
+        bundle.putString(STATE_FRAGMENT, this.currentFragmentName);
+        if (getSupportActionBar() != null) bundle.putCharSequence(STATE_TITLE, getSupportActionBar().getTitle());
         if (getFontesPagerFragment().isAdded()) {
             getSupportFragmentManager().putFragment(bundle, FONTESPAGER, this.mpFontesPagerFrag);
-        }
-        if (getCardioFragment().isAdded()) {
-            getSupportFragmentManager().putFragment(bundle, CARDIO, this.mpCardioFrag);
         }
         if (getWeightFragment().isAdded()) {
             getSupportFragmentManager().putFragment(bundle, WEIGHT, this.mpWeightFrag);
@@ -365,20 +420,18 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public /* synthetic */ void lambda$onPrepareOptionsMenu$3$MainActivity(View view) {
-        PopupMenu popupMenu = new PopupMenu(getActivity(), view);
+        androidx.appcompat.widget.PopupMenu popupMenu = new androidx.appcompat.widget.PopupMenu(this, view, android.view.Gravity.END);
         popupMenu.getMenuInflater().inflate(R.menu.profile_actions, popupMenu.getMenu());
+        popupMenu.setForceShowIcon(true);
+        androidx.core.view.MenuCompat.setGroupDividerEnabled(popupMenu.getMenu(), true);
         popupMenu.setOnMenuItemClickListener(this.onMenuItemClick);
         popupMenu.show();
     }
 
-    private void exportDatabase() {
-        if (ContextCompat.checkSelfPermission(this, "android.permission.WRITE_EXTERNAL_STORAGE") != 0) {
-            ActivityCompat.requestPermissions(this, new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"}, PointerIconCompat.TYPE_CONTEXT_MENU);
-            return;
-        }
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+    public void exportDatabase() {
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(this);
         builder.setTitle(getActivity().getResources().getText(R.string.export_database));
-        builder.setMessage(((Object) getActivity().getResources().getText(R.string.export_question)) + " " + getCurrentProfil().getName() + "?");
+        builder.setMessage(getString(R.string.export_question) + " " + getCurrentProfil().getName() + "?\n\n" + getString(R.string.export_choose_folder));
         builder.setPositiveButton(getActivity().getResources().getText(R.string.global_yes), new DialogInterface.OnClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$u29pUP_30bfIEFDfZc2l0OcgcP0
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
@@ -395,12 +448,82 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public /* synthetic */ void lambda$exportDatabase$4$MainActivity(DialogInterface dialogInterface, int i) {
-        if (new CVSManager(getActivity().getBaseContext()).exportDatabase(getCurrentProfil())) {
-            AppToast.successToast(getActivity(), getCurrentProfil().getName() + ": " + ((Object) getActivity().getResources().getText(R.string.export_success)), 80, AppToast.LENGTH_LONG);
-        } else {
-            AppToast.errorToast(getActivity(), getCurrentProfil().getName() + ": " + ((Object) getActivity().getResources().getText(R.string.export_failed)), 80, AppToast.LENGTH_LONG);
-        }
         dialogInterface.dismiss();
+        // Let the user pick (or confirm) the destination folder; start in the last one used.
+        String last = getPreferences(MODE_PRIVATE).getString(PREF_EXPORT_TREE, null);
+        try {
+            this.exportFolderLauncher.launch(last != null ? android.net.Uri.parse(last)
+                    : android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents"));
+        } catch (android.content.ActivityNotFoundException e) {
+            AppToast.errorToast(this, getString(R.string.export_failed), 80, AppToast.LENGTH_LONG);
+        }
+    }
+
+    private void onExportFolderChosen(android.net.Uri treeUri) {
+        if (treeUri == null) return;
+        try {
+            getContentResolver().takePersistableUriPermission(treeUri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        } catch (SecurityException ignored) {
+        }
+        getPreferences(MODE_PRIVATE).edit().putString(PREF_EXPORT_TREE, treeUri.toString()).apply();
+        final Profile profile = getCurrentProfil();
+        final android.content.Context appContext = getApplicationContext();
+        this.ioExecutor.execute(() -> {
+            String folder = new CVSManager(appContext).exportDatabase(profile, treeUri);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                if (folder != null) {
+                    AppToast.successToast(this, getString(R.string.export_success_folder, folder), 80, AppToast.LENGTH_LONG);
+                } else {
+                    AppToast.errorToast(this, profile.getName() + ": " + getString(R.string.export_failed), 80, AppToast.LENGTH_LONG);
+                }
+            });
+        });
+    }
+
+    public void importDatabase() {
+        try {
+            this.importFilesLauncher.launch(new String[]{"text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream"});
+        } catch (android.content.ActivityNotFoundException e) {
+            AppToast.errorToast(this, getString(R.string.import_failed), 80, AppToast.LENGTH_LONG);
+        }
+    }
+
+    private void onImportFilesChosen(List<android.net.Uri> uris) {
+        if (uris == null || uris.isEmpty()) return;
+        final Profile profile = getCurrentProfil();
+        final android.content.Context appContext = getApplicationContext();
+        this.ioExecutor.execute(() -> {
+            CVSManager.ImportResult result = new CVSManager(appContext).importDatabase(uris, profile);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                if (result != null) {
+                    String message;
+                    if (result.imported == 0 && result.duplicates > 0) {
+                        message = getResources().getQuantityString(R.plurals.import_nothing_new, result.duplicates, result.duplicates);
+                    } else {
+                        message = getResources().getQuantityString(R.plurals.import_success, result.imported, result.imported);
+                    }
+                    if (result.imported > 0 && result.duplicates > 0) {
+                        message += " · " + getResources().getQuantityString(R.plurals.import_duplicates, result.duplicates, result.duplicates);
+                    }
+                    AppToast.successToast(this, message, 80, AppToast.LENGTH_LONG);
+                    refreshFragments();
+                } else {
+                    AppToast.errorToast(this, getString(R.string.import_failed), 80, AppToast.LENGTH_LONG);
+                }
+            });
+        });
+    }
+
+    /** Lets the visible screens reload their data (after an import). */
+    private void refreshFragments() {
+        for (androidx.fragment.app.Fragment fragment : getSupportFragmentManager().getFragments()) {
+            if (fragment != null && fragment.isAdded() && !fragment.isHidden()) {
+                fragment.onHiddenChanged(false);
+            }
+        }
     }
 
     @Override // android.app.Activity
@@ -408,163 +531,123 @@ public class MainActivity extends AppCompatActivity {
         if (this.mDrawerToggle.onOptionsItemSelected(menuItem)) {
             return true;
         }
-        int switchId4 = menuItem.getItemId();
-        if (switchId4 == R.id.action_apropos) {
-                showFragment(ABOUT);
-                return true;
-        } else if (switchId4 == R.id.action_chrono) {
-                new ChronoDialogbox(this).show();
-                return true;
-        } else if (switchId4 == R.id.action_deleteDB) {
-                AlertDialog.Builder builder = new AlertDialog.Builder(this);
-                builder.setTitle(getActivity().getResources().getText(R.string.global_confirm));
-                builder.setMessage(getActivity().getResources().getText(R.string.deleteDB_warning));
-                builder.setPositiveButton(getActivity().getResources().getText(R.string.global_yes), new DialogInterface.OnClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$LkW32spwe1HvIwUZef1lIPnA6RA
-                    @Override // android.content.DialogInterface.OnClickListener
-                    public final void onClick(DialogInterface dialogInterface, int i) {
-                        MainActivity.this.lambda$onOptionsItemSelected$7$MainActivity(dialogInterface, i);
-                    }
-                });
-                builder.setNegativeButton(getActivity().getResources().getText(R.string.global_no), new DialogInterface.OnClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$G9ue6rNpMEEZAQE7WIIXHMn17hA
-                    @Override // android.content.DialogInterface.OnClickListener
-                    public final void onClick(DialogInterface dialogInterface, int i) {
-                        dialogInterface.dismiss();
-                    }
-                });
-                builder.create().show();
-                return true;
-        } else if (switchId4 == R.id.export_database) {
-                exportDatabase();
-                return true;
-        } else if (switchId4 == R.id.import_database) {
-                FileChooserDialog fileChooserDialog = new FileChooserDialog(this, new FileChooserDialog.ChosenFileListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$RkPpEpvQfpswU5Jaok4Qvk8QlK8
-                    @Override // com.easyfitness.utils.FileChooserDialog.ChosenFileListener
-                    public final void onChosenFile(String str) {
-                        MainActivity.this.lambda$onOptionsItemSelected$6$MainActivity(str);
-                    }
-                });
-                fileChooserDialog.setFileFilter("csv");
-                fileChooserDialog.chooseDirectory(Environment.getExternalStorageDirectory() + "/FastnFitness/export");
-                return true;
+        if (menuItem.getItemId() == R.id.action_chrono) {
+            new ChronoDialogbox(this).show();
+            return true;
+        }
+        return super.onOptionsItemSelected(menuItem);
+    }
+
+    /** Keeps the display awake while the app is in front (Settings > Keep screen on). */
+    public void applyKeepScreenOn(boolean on) {
+        if (on) {
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         } else {
-                return super.onOptionsItemSelected(menuItem);
+            getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
     }
 
-    public /* synthetic */ void lambda$onOptionsItemSelected$6$MainActivity(String str) {
-        this.m_importCVSchosenDir = str;
-        new CVSManager(getActivity().getBaseContext()).importDatabase(this.m_importCVSchosenDir, getCurrentProfil());
-    }
-
-    public /* synthetic */ void lambda$onOptionsItemSelected$7$MainActivity(DialogInterface dialogInterface, int i) {
-        List<Profile> allProfils = this.mDbProfils.getAllProfils();
-        for (int i2 = 0; i2 < allProfils.size(); i2++) {
-            this.mDbProfils.deleteProfil(allProfils.get(i2).getId());
+    /** Wipes every table and stored photo, then starts over at the intro. */
+    public void deleteAllData() {
+        android.database.sqlite.SQLiteDatabase db = com.easyfitness.DAO.DatabaseHelper.getInstance(this).getWritableDatabase();
+        java.util.List<String> tables = new java.util.ArrayList<>();
+        try (android.database.Cursor c = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null)) {
+            while (c.moveToNext()) tables.add(c.getString(0));
         }
-        DAOMachine dAOMachine = new DAOMachine(getActivity());
-        ArrayList<Machine> allMachinesArray = dAOMachine.getAllMachinesArray();
-        for (int i3 = 0; i3 < allMachinesArray.size(); i3++) {
-            dAOMachine.delete(allMachinesArray.get(i3).getId());
-        }
-        this.mIntro014Launched = false;
-        dialogInterface.dismiss();
-        finish();
-    }
-
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity, androidx.core.app.ActivityCompat.OnRequestPermissionsResultCallback
-    public void onRequestPermissionsResult(int i, String[] strArr, int[] iArr) {
-        if (i == 1001) {
-            if (iArr.length > 0 && iArr[0] == 0) {
-                AppToast.infoToast(this, getString(R.string.access_granted), 80, 2000);
-                exportDatabase();
-            } else {
-                AppToast.infoToast(this, getString(R.string.another_time_maybe), 80, 2000);
+        db.beginTransaction();
+        try {
+            for (String t : tables) {
+                if (t.equals("android_metadata") || t.startsWith("sqlite_")) continue;
+                db.execSQL("DELETE FROM \"" + t + "\"");
             }
+            if (tables.contains("sqlite_sequence")) db.execSQL("DELETE FROM sqlite_sequence");
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
+        File images = new File(getFilesDir(), "images");
+        File[] files = images.listFiles();
+        if (files != null) for (File f : files) f.delete();
+        this.mCurrentProfile = null;
+        this.mIntro014Launched = false;
+        getSharedPreferences(PREFS_NAME, 0).edit()
+                .remove("currentProfil")
+                .putBoolean("intro014Launched", false)
+                .commit();
+        Intent restart = new Intent(this, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        finish();
+        startActivity(restart);
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 
     public boolean CreateNewProfil() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(getActivity().getResources().getText(R.string.createProfilTitle));
-        builder.setMessage(getActivity().getResources().getText(R.string.createProfilQuestion));
-        final EditText editText = new EditText(this);
-        builder.setView(editText);
-        builder.setPositiveButton(getActivity().getResources().getText(R.string.global_ok), new DialogInterface.OnClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$j252QbwCPyLngiassnWHM3IPrBw
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                MainActivity.this.lambda$CreateNewProfil$9$MainActivity(editText, dialogInterface, i);
-            }
-        });
-        builder.setNegativeButton(getActivity().getResources().getText(R.string.global_cancel), new DialogInterface.OnClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$qW7IF8kvWwdXaTV0tO9aeyLEgSw
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                MainActivity.this.lambda$CreateNewProfil$10$MainActivity(dialogInterface, i);
-            }
-        });
-        builder.show();
+        // Before any profile exists the dialog can't be dismissed; it simply reopens.
+        Runnable onCancel = getCurrentProfil() == null ? this::CreateNewProfil : null;
+        com.easyfitness.utils.TextInputDialog.show(this, getString(R.string.createProfilTitle), null,
+                getString(R.string.profile_name_hint), null, false,
+                getString(R.string.create), getString(R.string.profile_name_empty),
+                name -> {
+                    if (this.mDbProfils.getProfil(name) != null) return getString(R.string.profile_name_taken);
+                    this.mDbProfils.addProfil(name);
+                    setCurrentProfil(name);
+                    return null;
+                }, onCancel);
         return true;
-    }
-
-    public /* synthetic */ void lambda$CreateNewProfil$9$MainActivity(EditText editText, DialogInterface dialogInterface, int i) {
-        String obj = editText.getText().toString();
-        if (obj.isEmpty()) {
-            CreateNewProfil();
-        } else {
-            this.mDbProfils.addProfil(obj);
-            setCurrentProfil(obj);
-        }
-    }
-
-    public /* synthetic */ void lambda$CreateNewProfil$10$MainActivity(DialogInterface dialogInterface, int i) {
-        if (getCurrentProfil() == null) {
-            CreateNewProfil();
-        }
     }
 
     public boolean renameProfil() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(getActivity().getResources().getText(R.string.renameProfilTitle));
-        builder.setMessage(getActivity().getResources().getText(R.string.renameProfilQuestion));
-        final EditText editText = new EditText(this);
-        editText.setText(getCurrentProfil().getName());
-        builder.setView(editText);
-        builder.setPositiveButton(getActivity().getResources().getText(R.string.global_ok), new DialogInterface.OnClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$vm5tdZcafijplFCmh0gYDgR3pt8
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                MainActivity.this.lambda$renameProfil$11$MainActivity(editText, dialogInterface, i);
-            }
-        });
-        builder.setNegativeButton(getActivity().getResources().getText(R.string.global_cancel), new DialogInterface.OnClickListener() { // from class: com.easyfitness.-$$Lambda$MainActivity$V-mZlNO1OeGC5gDoEA2JYXkv3rY
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                MainActivity.lambda$renameProfil$12(dialogInterface, i);
-            }
-        });
-        builder.show();
+        final Profile current = getCurrentProfil();
+        if (current == null) return false;
+        com.easyfitness.utils.TextInputDialog.show(this, getString(R.string.renameProfilTitle), null,
+                getString(R.string.profile_name_hint), current.getName(), false,
+                getString(R.string.save), getString(R.string.profile_name_empty),
+                name -> {
+                    if (name.equals(current.getName())) return null;
+                    if (this.mDbProfils.getProfil(name) != null) return getString(R.string.profile_name_taken);
+                    current.setName(name);
+                    this.mDbProfils.updateProfile(current);
+                    setCurrentProfil(name);
+                    return null;
+                }, null);
         return true;
     }
 
-    public /* synthetic */ void lambda$renameProfil$11$MainActivity(EditText editText, DialogInterface dialogInterface, int i) {
-        String obj = editText.getText().toString();
-        if (obj.isEmpty()) {
-            return;
-        }
-        Profile currentProfil = getCurrentProfil();
-        currentProfil.setName(obj);
-        this.mDbProfils.updateProfile(currentProfil);
-        setCurrentProfil(obj);
+    private void setDrawerTitle(String str) {
+        ((android.widget.TextView) this.mNavView.getHeaderView(0).findViewById(R.id.drawerTitle)).setText(str);
     }
 
-    private void setDrawerTitle(String str) {
-        this.mDrawerAdapter.getItem(0).setTitle(str);
-        this.mDrawerAdapter.notifyDataSetChanged();
-        this.mDrawerLayout.invalidate();
+    /** Drawer positions used by DrawerItemClickListener: 0 = profile header, 1..6 = menu entries. */
+    private static final int[] DRAWER_MENU_IDS = {0, R.id.nav_workout, R.id.nav_exercises, R.id.nav_weight, R.id.nav_body, R.id.nav_settings, R.id.nav_about};
+
+    private int drawerPositionForMenuId(int menuId) {
+        for (int i = 1; i < DRAWER_MENU_IDS.length; i++) {
+            if (DRAWER_MENU_IDS[i] == menuId) {
+                return i;
+            }
+        }
+        return 1;
+    }
+
+    /** Highlights the drawer entry for the screen being shown. */
+    private void syncDrawerSelection(String tag) {
+        if (this.mNavView == null) return;
+        int id = 0;
+        if (tag.equals(FONTESPAGER)) id = R.id.nav_workout;
+        else if (tag.equals(MACHINES)) id = R.id.nav_exercises;
+        else if (tag.equals(WEIGHT)) id = R.id.nav_weight;
+        else if (tag.equals(BODYTRACKING)) id = R.id.nav_body;
+        else if (tag.equals(SETTINGS)) id = R.id.nav_settings;
+        else if (tag.equals(ABOUT)) id = R.id.nav_about;
+        if (id != 0) this.mNavView.setCheckedItem(id);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public void selectItem(int i) {
-        this.mDrawerList.setItemChecked(i, true);
-        this.mDrawerLayout.closeDrawer(this.mDrawerList);
+        if (i > 0 && i < DRAWER_MENU_IDS.length) {
+            this.mNavView.setCheckedItem(DRAWER_MENU_IDS[i]);
+        }
+        this.mDrawerLayout.closeDrawer(androidx.core.view.GravityCompat.START);
     }
 
     @Override // android.app.Activity
@@ -576,6 +659,10 @@ public class MainActivity extends AppCompatActivity {
     protected void onPostCreate(Bundle bundle) {
         super.onPostCreate(bundle);
         this.mDrawerToggle.syncState();
+        if (this.restoredTitle != null) {
+            setTitle(this.restoredTitle);
+            this.restoredTitle = null;
+        }
     }
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity, android.content.ComponentCallbacks
@@ -593,11 +680,10 @@ public class MainActivity extends AppCompatActivity {
         if (this.currentFragmentName.equals(str)) {
             return;
         }
+        syncDrawerSelection(str);
         FragmentTransaction beginTransaction = getSupportFragmentManager().beginTransaction();
         if (str.equals(FONTESPAGER)) {
             beginTransaction.replace(R.id.fragment_container, getFontesPagerFragment(), FONTESPAGER);
-        } else if (str.equals(CARDIO)) {
-            beginTransaction.replace(R.id.fragment_container, getCardioFragment(), CARDIO);
         } else if (str.equals(WEIGHT)) {
             beginTransaction.replace(R.id.fragment_container, getWeightFragment(), WEIGHT);
         } else if (str.equals(SETTINGS)) {
@@ -623,7 +709,15 @@ public class MainActivity extends AppCompatActivity {
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
     protected void onDestroy() {
+        // Otherwise the MediaPlayer outlives the activity (e.g. on a dark-mode switch) and can't be stopped.
+        this.musicController.releaseMediaPlayer();
+        this.ioExecutor.shutdown();
         super.onDestroy();
+        if (this.pendingThemeMode != null) {
+            // Other screens (intro, details) follow the new theme too; the new MainActivity already has it locally.
+            FitrackApp.applyTheme(this.pendingThemeMode);
+            this.pendingThemeMode = null;
+        }
     }
 
     public Profile getCurrentProfil() {
@@ -659,18 +753,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void setPhotoProfile(String str) {
         String thumbPath = new ImageUtil().getThumbPath(str);
+        android.widget.ImageView headerIcon = (android.widget.ImageView) this.mNavView.getHeaderView(0).findViewById(R.id.header_icon);
         if (thumbPath != null) {
             ImageUtil.setPic(this.roundProfile, thumbPath);
-            this.mDrawerAdapter.getItem(0).setImg(thumbPath);
-            this.mDrawerAdapter.notifyDataSetChanged();
-            this.mDrawerLayout.invalidate();
+            ImageUtil.setPic(headerIcon, thumbPath);
             return;
         }
-        this.roundProfile.setImageDrawable(getActivity().getResources().getDrawable(R.drawable.ic_profile_black));
-        this.mDrawerAdapter.getItem(0).setImgResID(R.drawable.ic_profile_black);
-        this.mDrawerAdapter.getItem(0).setImg(null);
-        this.mDrawerAdapter.notifyDataSetChanged();
-        this.mDrawerLayout.invalidate();
+        this.roundProfile.setImageResource(R.drawable.ic_avatar_placeholder);
+        headerIcon.setImageResource(R.drawable.ic_avatar_placeholder);
     }
 
     private void savePhotoProfile(String str) {
@@ -712,16 +802,6 @@ public class MainActivity extends AppCompatActivity {
             this.mpFontesPagerFrag = FontesPagerFragment.newInstance(FONTESPAGER, 6);
         }
         return this.mpFontesPagerFrag;
-    }
-
-    private CardioFragment getCardioFragment() {
-        if (this.mpCardioFrag == null) {
-            this.mpCardioFrag = (CardioFragment) getSupportFragmentManager().findFragmentByTag(CARDIO);
-        }
-        if (this.mpCardioFrag == null) {
-            this.mpCardioFrag = CardioFragment.newInstance(CARDIO, 2);
-        }
-        return this.mpCardioFrag;
     }
 
     private WeightFragment getWeightFragment() {
@@ -796,25 +876,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void showMP3Toolbar(boolean z) {
-        Toolbar toolbar = (Toolbar) findViewById(R.id.musicToolbar);
+        View toolbar = findViewById(R.id.musicToolbar);
         if (!z) {
             toolbar.setVisibility(8);
         } else {
             toolbar.setVisibility(0);
-        }
-    }
-
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
-    protected void onActivityResult(int i, int i2, Intent intent) {
-        super.onActivityResult(i, i2, intent);
-        if (i == 111) {
-            if (i2 == -1) {
-                initActivity();
-                this.mIntro014Launched = true;
-                savePreferences();
-                return;
-            }
-            finish();
         }
     }
 
@@ -836,30 +902,51 @@ public class MainActivity extends AppCompatActivity {
                     setEnabled(false);
                     MainActivity.this.getOnBackPressedDispatcher().onBackPressed();
                 } else {
-                    Toast.makeText(MainActivity.this, R.string.pressBackAgain, Toast.LENGTH_SHORT).show();
+                    AppToast.show(MainActivity.this, R.string.pressBackAgain, AppToast.LENGTH_SHORT);
                     MainActivity.this.mBackPressed = System.currentTimeMillis();
                 }
             }
         };
         getOnBackPressedDispatcher().addCallback(this, this.exitConfirmCallback);
+        final int[] lastBackStackCount = {getSupportFragmentManager().getBackStackEntryCount()};
         getSupportFragmentManager().addOnBackStackChangedListener(() -> {
             updateExitConfirmCallback();
-            if (getSupportActionBar() != null) {
+            int count = getSupportFragmentManager().getBackStackEntryCount();
+            // Detail screens hide the main toolbar; bring it back only when one is popped.
+            if (count < lastBackStackCount[0] && getSupportActionBar() != null) {
                 getSupportActionBar().show();
             }
+            lastBackStackCount[0] = count;
         });
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        updateExitConfirmCallback();
     }
 
     private void updateExitConfirmCallback() {
         if (this.exitConfirmCallback != null) {
             this.exitConfirmCallback.setEnabled(getSupportFragmentManager().getBackStackEntryCount() == 0);
         }
+    }
+
+    /**
+     * Applies a new theme (Settings > Theme) by reopening this screen the way a normal launch does, back on Settings.
+     * Letting AppCompat recreate the activity in place leaves the new window laid out inside the system bars
+     * (a blank strip above the app bar), so the theme is switched while this activity is already finishing.
+     */
+    private String pendingThemeMode = null;
+
+    public void restartForTheme(String mode) {
+        Intent intent = new Intent(this, MainActivity.class)
+                .setAction(SHORTCUT_PREFIX + "SETTINGS")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        this.pendingThemeMode = mode; // app-wide default is switched once this activity is gone (onDestroy)
+        finish();
+        startActivity(intent);
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+    }
+
+    private void enableEdgeToEdge() {
+        androidx.activity.EdgeToEdge.enable(this,
+                androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+                androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT));
     }
 
     /** Edge-to-edge: the app bar extends under the status bar; content stays clear of the nav bar and keyboard. */

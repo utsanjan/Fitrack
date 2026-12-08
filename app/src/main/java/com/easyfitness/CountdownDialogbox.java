@@ -16,7 +16,8 @@ import android.widget.TextView;
 import androidx.core.app.NotificationCompat;
 import com.easyfitness.utils.AlarmReceiver;
 import com.easyfitness.utils.UnitConverter;
-import com.github.lzyzsd.circleprogress.DonutProgress;
+import com.easyfitness.utils.M3DialogWindow;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 import gr.antoniom.chronometer.Chronometer;
 import java.text.DecimalFormat;
 
@@ -32,7 +33,7 @@ public class CountdownDialogbox extends Dialog implements View.OnClickListener {
     private float lTotalSession;
     private Chronometer.OnChronometerTickListener onChronometerTick;
     public DialogInterface.OnDismissListener onDismissChrono;
-    private DonutProgress progressCircle;
+    private CircularProgressIndicator progressCircle;
 
     public /* synthetic */ void lambda$new$0$CountdownDialogbox(DialogInterface dialogInterface) {
         unregisterAlarm(getContext(), 100101);
@@ -56,7 +57,8 @@ public class CountdownDialogbox extends Dialog implements View.OnClickListener {
             @Override // gr.antoniom.chronometer.Chronometer.OnChronometerTickListener
             public void onChronometerTick(Chronometer chronometer) {
                 int timeElapsed = (int) (CountdownDialogbox.this.chrono.getTimeElapsed() / 1000);
-                CountdownDialogbox.this.progressCircle.setProgress(CountdownDialogbox.this.iRestTime + timeElapsed);
+                // Ring drains as the rest time runs out.
+                CountdownDialogbox.this.progressCircle.setProgressCompat(Math.max(0, -timeElapsed), true);
                 if (timeElapsed >= 0) {
                     CountdownDialogbox.this.chrono.stop();
                     CountdownDialogbox.this.dismiss();
@@ -89,17 +91,18 @@ public class CountdownDialogbox extends Dialog implements View.OnClickListener {
     @Override // android.app.Dialog
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        setTitle(getContext().getResources().getString(R.string.ChronometerLabel));
+        M3DialogWindow.prepare(this);
         setContentView(R.layout.dialog_rest);
+        M3DialogWindow.style(this);
         setCanceledOnTouchOutside(true);
         this.exit = (Button) findViewById(R.id.btn_exit);
         this.chrono = (Chronometer) findViewById(R.id.chronoValue);
         TextView textView = (TextView) findViewById(R.id.idNbSeries);
         TextView textView2 = (TextView) findViewById(R.id.idTotalSession);
         TextView textView3 = (TextView) findViewById(R.id.idTotalWeightMachine);
-        DonutProgress donutProgress = (DonutProgress) findViewById(R.id.donut_progress);
-        this.progressCircle = donutProgress;
-        donutProgress.setMax(this.iRestTime);
+        this.progressCircle = (CircularProgressIndicator) findViewById(R.id.donut_progress);
+        this.progressCircle.setMax(Math.max(1, this.iRestTime));
+        this.progressCircle.setProgress(this.iRestTime);
         this.exit.setOnClickListener(this);
         int intValue = Integer.valueOf(PreferenceManager.getDefaultSharedPreferences(getContext()).getString("defaultUnit", "0")).intValue();
         DecimalFormat decimalFormat = new DecimalFormat("#.##");

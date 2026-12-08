@@ -121,14 +121,15 @@ public class DAOFonte extends DAORecord {
         return arrayList;
     }
 
-    public int getNbSeries(Date date, String str) {
+    /** Sets of this exercise logged by the profile on that day. */
+    public int getNbSeries(Date date, String str, Profile profile) {
         long id = new DAOMachine(this.mContext).getMachine(str).getId();
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DAOUtils.DATE_FORMAT);
         simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
         String format = simpleDateFormat.format(date);
         SQLiteDatabase readableDatabase = getReadableDatabase();
         this.mCursor = null;
-        this.mCursor = readableDatabase.rawQuery("SELECT SUM(serie) FROM EFfontes WHERE date=\"" + format + "\" AND machine_id=" + id, null);
+        this.mCursor = readableDatabase.rawQuery("SELECT SUM(serie) FROM EFfontes WHERE date=\"" + format + "\" AND machine_id=" + id + " AND profil_id=" + profile.getId(), null);
         this.mCursor.moveToFirst();
         int i = 0;
         try {
@@ -139,14 +140,15 @@ public class DAOFonte extends DAORecord {
         return i;
     }
 
-    public float getTotalWeightMachine(Date date, String str) {
+    /** Weight lifted on this exercise by the profile that day (sets x reps x weight). */
+    public float getTotalWeightMachine(Date date, String str, Profile profile) {
         long id = new DAOMachine(this.mContext).getMachine(str).getId();
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DAOUtils.DATE_FORMAT);
         simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
         String format = simpleDateFormat.format(date);
         SQLiteDatabase readableDatabase = getReadableDatabase();
         this.mCursor = null;
-        this.mCursor = readableDatabase.rawQuery("SELECT serie, poids, repetition FROM EFfontes WHERE date=\"" + format + "\" AND machine_id=" + id, null);
+        this.mCursor = readableDatabase.rawQuery("SELECT serie, poids, repetition FROM EFfontes WHERE date=\"" + format + "\" AND machine_id=" + id + " AND profil_id=" + profile.getId(), null);
         float f = 0.0f;
         if (this.mCursor.moveToFirst()) {
             do {
@@ -157,12 +159,13 @@ public class DAOFonte extends DAORecord {
         return f;
     }
 
-    public float getTotalWeightSession(Date date) {
+    /** Weight lifted by the profile across all exercises that day; other profiles' sets are not counted. */
+    public float getTotalWeightSession(Date date, Profile profile) {
         SQLiteDatabase readableDatabase = getReadableDatabase();
         this.mCursor = null;
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DAOUtils.DATE_FORMAT);
         simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-        this.mCursor = readableDatabase.rawQuery("SELECT serie, poids, repetition FROM EFfontes WHERE date=\"" + simpleDateFormat.format(date) + "\"", null);
+        this.mCursor = readableDatabase.rawQuery("SELECT serie, poids, repetition FROM EFfontes WHERE date=\"" + simpleDateFormat.format(date) + "\" AND profil_id=" + profile.getId(), null);
         float f = 0.0f;
         if (this.mCursor.moveToFirst()) {
             do {

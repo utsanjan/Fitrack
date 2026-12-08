@@ -16,11 +16,9 @@ import com.easyfitness.utils.DateConverter;
 import com.easyfitness.utils.Gender;
 import com.easyfitness.utils.EditableInputView.EditableInputView;
 import com.easyfitness.utils.ImageUtil;
-import com.easyfitness.utils.RealPathUtil;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.mikhaellopez.circularimageview.CircularImageView;
+import com.google.android.material.imageview.ShapeableImageView;
 import com.easyfitness.utils.AppToast;
-import com.theartofdev.edmodo.cropper.CropImage;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -32,13 +30,13 @@ public class ProfileFragment extends Fragment {
     EditableInputView birthdayEdit = null;
     EditableInputView nameEdit = null;
     EditableInputView genderEdit = null;
-    CircularImageView roundProfile = null;
+    ShapeableImageView roundProfile = null;
     FloatingActionButton photoButton = null;
     String mCurrentPhotoPath = null;
     MainActivity mActivity = null;
     private DAOProfil mDb = null;
     private Profile mProfile = null;
-    private ImageUtil imgUtil = null;
+    private final ImageUtil imgUtil = new ImageUtil(this);
     private EditableInputView.OnTextChangedListener itemOnTextChange = new EditableInputView.OnTextChangedListener() { // from class: com.easyfitness.-$$Lambda$ProfileFragment$eO4CcOG4wfyCND-niGodyhCfc38
         @Override // com.easyfitness.utils.EditableInputView.EditableInputView.OnTextChangedListener
         public final void onTextChanged(EditableInputView editableInputView) {
@@ -73,14 +71,21 @@ public class ProfileFragment extends Fragment {
     public View onCreateView(LayoutInflater layoutInflater, ViewGroup viewGroup, Bundle bundle) {
         View inflate = layoutInflater.inflate(R.layout.profile, viewGroup, false);
         this.sizeEdit = (EditableInputView) inflate.findViewById(R.id.size);
+        ((android.widget.TextView) inflate.findViewById(R.id.sizeLabel)).setText(com.easyfitness.utils.Units.heightLabel(inflate.getContext()));
         this.birthdayEdit = (EditableInputView) inflate.findViewById(R.id.birthday);
         this.nameEdit = (EditableInputView) inflate.findViewById(R.id.name);
         this.genderEdit = (EditableInputView) inflate.findViewById(R.id.gender);
-        this.roundProfile = (CircularImageView) inflate.findViewById(R.id.photo);
+        this.roundProfile = (ShapeableImageView) inflate.findViewById(R.id.photo);
         this.photoButton = (FloatingActionButton) inflate.findViewById(R.id.actionCamera);
         this.mDb = new DAOProfil(inflate.getContext());
         this.mProfile = getProfil();
-        this.imgUtil = new ImageUtil(this.roundProfile);
+        this.imgUtil.setView(this.roundProfile);
+        this.imgUtil.setOnImageReadyListener(path -> {
+            String previous = this.mProfile != null ? this.mProfile.getPhoto() : null;
+            this.mCurrentPhotoPath = path;
+            requestForSave(this.roundProfile);
+            if (previous != null && !previous.equals(path)) ImageUtil.deleteOwnedImage(getContext(), previous);
+        });
         this.genderEdit.setCustomDialogBuilder(new EditableInputView.CustomerDialogBuilder() { // from class: com.easyfitness.-$$Lambda$ProfileFragment$Kv5HWTsPW9Nwhqgq-Ljqqfsds4U
             @Override // com.easyfitness.utils.EditableInputView.EditableInputView.CustomerDialogBuilder
             public final AppDialog customerDialogBuilder(EditableInputView editableInputView) {
@@ -98,52 +103,23 @@ public class ProfileFragment extends Fragment {
     }
 
     public /* synthetic */ AppDialog lambda$onCreateView$4$ProfileFragment(EditableInputView editableInputView) {
-        return new AppDialog(editableInputView.getContext(), 0).setTitleText(getContext().getString(R.string.edit_value)).setNeutralText(getString(R.string.maleGender)).setCancelText(getString(R.string.femaleGender)).setConfirmText(getString(R.string.otherGender)).setNeutralClickListener(new AppDialog.OnSweetClickListener() { // from class: com.easyfitness.-$$Lambda$ProfileFragment$0Xa2rr4SyHe8Q13cC7HrxI1R3fw
-            @Override // com.easyfitness.utils.AppDialog.OnSweetClickListener
-            public final void onClick(AppDialog sweetAlertDialog) {
-                ProfileFragment.this.lambda$null$1$ProfileFragment(sweetAlertDialog);
-            }
-        }).setCancelClickListener(new AppDialog.OnSweetClickListener() { // from class: com.easyfitness.-$$Lambda$ProfileFragment$XnIjowRAqrDRQb6OVBEBc_VA3CE
-            @Override // com.easyfitness.utils.AppDialog.OnSweetClickListener
-            public final void onClick(AppDialog sweetAlertDialog) {
-                ProfileFragment.this.lambda$null$2$ProfileFragment(sweetAlertDialog);
-            }
-        }).setConfirmClickListener(new AppDialog.OnSweetClickListener() { // from class: com.easyfitness.-$$Lambda$ProfileFragment$t0xIxxdCWHcb26qIfgdWGnfyjKE
-            @Override // com.easyfitness.utils.AppDialog.OnSweetClickListener
-            public final void onClick(AppDialog sweetAlertDialog) {
-                ProfileFragment.this.lambda$null$3$ProfileFragment(sweetAlertDialog);
-            }
-        });
-    }
-
-    public /* synthetic */ void lambda$null$1$ProfileFragment(AppDialog sweetAlertDialog) {
-        if (!this.genderEdit.getText().equals(getString(R.string.maleGender))) {
-            this.genderEdit.setText(getString(R.string.maleGender));
-            requestForSave(this.genderEdit);
-        }
-        sweetAlertDialog.dismissWithAnimation();
-    }
-
-    public /* synthetic */ void lambda$null$2$ProfileFragment(AppDialog sweetAlertDialog) {
-        if (!this.genderEdit.getText().equals(getString(R.string.femaleGender))) {
-            this.genderEdit.setText(getString(R.string.femaleGender));
-            requestForSave(this.genderEdit);
-        }
-        sweetAlertDialog.dismissWithAnimation();
-    }
-
-    public /* synthetic */ void lambda$null$3$ProfileFragment(AppDialog sweetAlertDialog) {
-        if (!this.genderEdit.getText().equals(getString(R.string.otherGender))) {
-            this.genderEdit.setText(getString(R.string.otherGender));
-            requestForSave(this.genderEdit);
-        }
-        sweetAlertDialog.dismissWithAnimation();
+        String[] genders = {getString(R.string.maleGender), getString(R.string.femaleGender), getString(R.string.otherGender)};
+        int checked = java.util.Arrays.asList(genders).indexOf(this.genderEdit.getText());
+        return new AppDialog(editableInputView.getContext(), 0).setTitleText(getString(R.string.edit_value))
+                .setSingleChoiceItems(genders, checked, (dialog, which) -> {
+                    if (!this.genderEdit.getText().equals(genders[which])) {
+                        this.genderEdit.setText(genders[which]);
+                        requestForSave(this.genderEdit);
+                    }
+                });
     }
 
     public /* synthetic */ void lambda$onCreateView$5$ProfileFragment(ImageUtil imageUtil) {
-        imageUtil.getView().setImageDrawable(getActivity().getResources().getDrawable(R.drawable.ic_profile_black));
+        String previous = this.mProfile != null ? this.mProfile.getPhoto() : null;
+        imageUtil.getView().setImageResource(R.drawable.ic_avatar_placeholder);
         this.mCurrentPhotoPath = null;
         requestForSave(imageUtil.getView());
+        ImageUtil.deleteOwnedImage(getContext(), previous);
     }
 
     @Override // androidx.fragment.app.Fragment
@@ -182,7 +158,7 @@ public class ProfileFragment extends Fragment {
             this.sizeEdit.setText("");
             this.sizeEdit.setHint(getString(R.string.profileEnterYourSize));
         } else {
-            this.sizeEdit.setText(String.valueOf(this.mProfile.getSize()));
+            this.sizeEdit.setText(com.easyfitness.utils.Units.heightToDisplay(getContext(), this.mProfile.getSize()));
         }
         int gender = this.mProfile.getGender();
         if (gender == 1) {
@@ -206,7 +182,7 @@ public class ProfileFragment extends Fragment {
             ImageUtil.setPic(this.roundProfile, this.mProfile.getPhoto());
             this.roundProfile.invalidate();
         } else {
-            this.roundProfile.setImageDrawable(getActivity().getResources().getDrawable(R.drawable.ic_profile_black));
+            this.roundProfile.setImageResource(R.drawable.ic_avatar_placeholder);
         }
     }
 
@@ -231,13 +207,13 @@ public class ProfileFragment extends Fragment {
             this.mProfile.setPhoto(this.mCurrentPhotoPath);
         } else if (id == R.id.size) {
             try {
-                this.mProfile.setSize((int) Float.parseFloat(this.sizeEdit.getText()));
+                this.mProfile.setSize(com.easyfitness.utils.Units.heightFromInput(getContext(), this.sizeEdit.getText()));
             } catch (NumberFormatException unused) {
                 this.mProfile.setSize(0);
             }
         }
         this.mDb.updateProfile(this.mProfile);
-        AppToast.infoToast(getActivity(), this.mProfile.getName() + " updated", 80, AppToast.LENGTH_SHORT);
+        AppToast.successToast(getActivity(), getString(R.string.profile_updated), 80, AppToast.LENGTH_SHORT);
         this.mActivity.setCurrentProfil(this.mProfile);
     }
 
@@ -253,71 +229,12 @@ public class ProfileFragment extends Fragment {
         refreshData();
     }
 
-    private boolean CreatePhotoSourceDialog() {
-        if (this.imgUtil == null) {
-            this.imgUtil = new ImageUtil();
-        }
-        return this.imgUtil.CreatePhotoSourceDialog(this);
+    private void CreatePhotoSourceDialog() {
+        this.imgUtil.CreatePhotoSourceDialog(this.mProfile != null && this.mProfile.getPhoto() != null && !this.mProfile.getPhoto().isEmpty());
     }
 
-    @Override // androidx.fragment.app.Fragment
-    public void onActivityResult(int i, int i2, Intent intent) {
-        super.onActivityResult(i, i2, intent);
-        if (i == 1) {
-            if (i2 == -1) {
-                String filePath = this.imgUtil.getFilePath();
-                this.mCurrentPhotoPath = filePath;
-                ImageUtil.setPic(this.roundProfile, filePath);
-                ImageUtil.saveThumb(this.mCurrentPhotoPath);
-                this.imgUtil.galleryAddPic(this, this.mCurrentPhotoPath);
-                requestForSave(this.roundProfile);
-                return;
-            }
-            return;
-        }
-        if (i == 2) {
-            if (i2 == -1) {
-                String realPath = RealPathUtil.getRealPath(getContext(), intent.getData());
-                ImageUtil.setPic(this.roundProfile, realPath);
-                ImageUtil.saveThumb(realPath);
-                this.mCurrentPhotoPath = realPath;
-                requestForSave(this.roundProfile);
-                return;
-            }
-            return;
-        }
-        if (i != 203) {
-            return;
-        }
-        CropImage.ActivityResult activityResult = CropImage.getActivityResult(intent);
-        if (i2 != -1) {
-            if (i2 == 204) {
-                activityResult.getError();
-                return;
-            }
-            return;
-        }
-        String realPath2 = RealPathUtil.getRealPath(getContext(), activityResult.getUri());
-        File file = new File(realPath2);
-        String str = "JPEG_" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + ".jpg";
-        if ("mounted".equals(Environment.getExternalStorageState())) {
-            File externalStoragePublicDirectory = Environment.getExternalStoragePublicDirectory("/FastnFitness/Camera/");
-            if (!externalStoragePublicDirectory.exists()) {
-                externalStoragePublicDirectory.mkdirs();
-            }
-            new File(externalStoragePublicDirectory.getPath() + str);
-            try {
-                File moveFile = this.imgUtil.moveFile(file, externalStoragePublicDirectory);
-                Log.v("Moving", "Moving file successful.");
-                realPath2 = moveFile.getPath();
-            } catch (IOException e) {
-                e.printStackTrace();
-                Log.v("Moving", "Moving file failed.");
-            }
-            ImageUtil.setPic(this.roundProfile, realPath2);
-            ImageUtil.saveThumb(realPath2);
-            this.mCurrentPhotoPath = realPath2;
-            requestForSave(this.roundProfile);
-        }
+    /** Opens the camera / gallery chooser (used by the profile menu in the app bar). */
+    public void showPhotoSourceDialog() {
+        CreatePhotoSourceDialog();
     }
 }

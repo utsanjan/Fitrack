@@ -1,137 +1,236 @@
 package com.easyfitness.utils;
 
-import android.app.AlertDialog;
-import android.content.DialogInterface;
-import android.content.Intent;
+import android.app.Activity;
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.ThumbnailUtils;
 import android.net.Uri;
-import android.os.Environment;
 import android.util.Log;
 import android.widget.ImageView;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import com.easyfitness.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.theartofdev.edmodo.cropper.CropImage;
 import com.theartofdev.edmodo.cropper.CropImageView;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.channels.FileChannel;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
-/* loaded from: classes.dex */
+/**
+ * Photos for the profile and for exercises.
+ *
+ * Camera and gallery go through the system (TakePicture with a FileProvider URI, and the Photo Picker),
+ * so no storage or camera permission is needed. The chosen image is then cropped and saved in the
+ * app's private storage (files/images), whose absolute path is what the database keeps.
+ */
 public class ImageUtil {
-    public static final int REQUEST_DELETE_IMAGE = 3;
-    public static final int REQUEST_PICK_GALERY_PHOTO = 2;
-    public static final int REQUEST_TAKE_PHOTO = 1;
-    private ImageView imgView;
-    private OnDeleteImageListener mDeleteImageListener;
-    private Fragment mF;
-    private String mFilePath;
+    private static final String IMAGES_DIR = "images";
 
     public interface OnDeleteImageListener {
         void onDeleteImage(ImageUtil imageUtil);
     }
 
-    public ImageUtil() {
-        this.mF = null;
-        this.mFilePath = null;
-        this.imgView = null;
+    public interface OnImageReadyListener {
+        /** @param path absolute path of the cropped image, already thumbnailed. */
+        void onImageReady(String path);
     }
 
-    public ImageUtil(ImageView imageView) {
-        this.mF = null;
-        this.mFilePath = null;
-        this.imgView = null;
-        this.imgView = imageView;
+    private ImageView imgView;
+    private Fragment host;
+    private OnDeleteImageListener mDeleteImageListener;
+    private OnImageReadyListener mImageReadyListener;
+    private ActivityResultLauncher<Uri> takePicture;
+    private ActivityResultLauncher<PickVisualMediaRequest> pickMedia;
+    private ActivityResultLauncher<android.content.Intent> crop;
+    private Uri pendingCaptureUri;
+
+    /** For the static-style helpers (thumbnails) only. */
+    public ImageUtil() {
+    }
+
+    /**
+     * Must be created before the fragment is started, i.e. from a field initializer or onCreate,
+     * because it registers activity-result launchers.
+     */
+    public ImageUtil(Fragment fragment) {
+        this.host = fragment;
+        this.takePicture = fragment.registerForActivityResult(new ActivityResultContracts.TakePicture(), ok -> {
+            if (Boolean.TRUE.equals(ok) && pendingCaptureUri != null) startCrop(pendingCaptureUri);
+        });
+        this.pickMedia = fragment.registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+            if (uri != null) startCrop(uri);
+        });
+        this.crop = fragment.registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (result.getResultCode() != Activity.RESULT_OK) return;
+            CropImage.ActivityResult cropResult = CropImage.getActivityResult(result.getData());
+            if (cropResult == null || cropResult.getUri() == null || cropResult.getUri().getPath() == null) return;
+            String path = cropResult.getUri().getPath();
+            saveThumb(path);
+            if (imgView != null) setPic(imgView, path);
+            if (mImageReadyListener != null) mImageReadyListener.onImageReady(path);
+        });
+    }
+
+    public static File imagesDir(Context context) {
+        File dir = new File(context.getFilesDir(), IMAGES_DIR);
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    /** Deletes an image (and its thumbnail) if it is one of ours, i.e. inside {@link #imagesDir}. */
+    public static void deleteOwnedImage(Context context, String path) {
+        if (context == null || path == null || path.isEmpty()) return;
+        File file = new File(path);
+        try {
+            if (!file.getCanonicalPath().startsWith(imagesDir(context).getCanonicalPath() + File.separator)) return;
+        } catch (java.io.IOException e) {
+            return;
+        }
+        file.delete();
+        String name = file.getName();
+        int dot = name.lastIndexOf('.');
+        new File(file.getParentFile(), ".thumb/" + (dot > 0 ? name.substring(0, dot) : name) + "_TH.jpg").delete();
+    }
+
+    /**
+     * Deletes images in {@link #imagesDir} that no profile or exercise refers to any more
+     * (replaced, removed, discarded edits, deleted exercises or profiles), and their thumbnails.
+     * Run at startup, when no edit is in progress.
+     */
+    public static void deleteUnusedImages(Context context) {
+        File dir = imagesDir(context);
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        java.util.Set<String> used = new java.util.HashSet<>();
+        android.database.sqlite.SQLiteDatabase db = com.easyfitness.DAO.DatabaseHelper.getInstance(context).getReadableDatabase();
+        for (String sql : new String[]{"SELECT photo FROM EFprofil", "SELECT picture FROM EFmachines"}) {
+            try (android.database.Cursor c = db.rawQuery(sql, null)) {
+                while (c.moveToNext()) {
+                    if (!c.isNull(0)) used.add(new File(c.getString(0)).getName());
+                }
+            } catch (RuntimeException e) {
+                Log.w("ImageUtil", "Cannot list used images", e);
+                return; // never delete when unsure
+            }
+        }
+        for (File f : files) {
+            if (f.isFile() && !used.contains(f.getName())) f.delete();
+        }
+        File[] thumbs = new File(dir, ".thumb").listFiles();
+        if (thumbs == null) return;
+        for (File t : thumbs) {
+            String name = t.getName();
+            String base = name.endsWith("_TH.jpg") ? name.substring(0, name.length() - "_TH.jpg".length()) : name;
+            if (!new File(dir, base + ".jpg").exists()) t.delete();
+        }
+    }
+
+    private void startCrop(Uri source) {
+        Context ctx = host.getContext();
+        if (ctx == null) return;
+        String name = "IMG_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg";
+        Uri output = Uri.fromFile(new File(imagesDir(ctx), name));
+        crop.launch(CropImage.activity(source)
+                .setGuidelines(CropImageView.Guidelines.ON)
+                .setOutputUri(output)
+                .setOutputCompressFormat(Bitmap.CompressFormat.JPEG)
+                .setOutputCompressQuality(90)
+                .setRequestedSize(1600, 1600, CropImageView.RequestSizeOptions.RESIZE_INSIDE)
+                .setActivityTitle(ctx.getString(R.string.crop_image_activity_title))
+                .getIntent(ctx));
+    }
+
+    private void launchCamera() {
+        Context ctx = host.requireContext();
+        File dir = new File(ctx.getCacheDir(), "camera");
+        if (!dir.exists()) dir.mkdirs();
+        File capture = new File(dir, "capture.jpg");
+        pendingCaptureUri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".provider", capture);
+        try {
+            takePicture.launch(pendingCaptureUri);
+        } catch (android.content.ActivityNotFoundException e) {
+            AppToast.errorToast(host.getActivity(), ctx.getString(R.string.no_camera_app), 0, AppToast.LENGTH_LONG);
+        }
+    }
+
+    private void launchGallery() {
+        pickMedia.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
     }
 
     public static void setThumb(ImageView imageView, String str) {
-        if (str != null) {
-            try {
-                if (str.isEmpty()) {
-                    return;
-                }
-                File file = new File(str);
-                if (file.exists() && !file.isDirectory()) {
-                    BitmapFactory.Options options = new BitmapFactory.Options();
-                    options.inJustDecodeBounds = true;
-                    BitmapFactory.decodeFile(str, options);
-                    float f = options.outWidth;
-                    int i = options.outHeight;
-                    options.inJustDecodeBounds = false;
-                    options.inSampleSize = (int) (f / 128.0f);
-                    options.inPurgeable = true;
-                    imageView.setImageBitmap(ExifUtil.rotateBitmap(str, BitmapFactory.decodeFile(str, options)));
-                    imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+        if (str == null || str.isEmpty()) return;
+        try {
+            File file = new File(str);
+            if (!file.exists() || file.isDirectory()) return;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(str, options);
+            options.inJustDecodeBounds = false;
+            options.inSampleSize = Math.max(1, options.outWidth / 128);
+            Bitmap bitmap = BitmapFactory.decodeFile(str, options);
+            if (bitmap == null) return;
+            imageView.setImageBitmap(ExifUtil.rotateBitmap(str, bitmap));
+            imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        } catch (Exception e) {
+            Log.w("ImageUtil", "setThumb", e);
         }
     }
 
     public static String saveThumb(String str) {
-        if (str == null || str.isEmpty()) {
+        if (str == null || str.isEmpty() || !new File(str).exists()) return null;
+        try {
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(str, options);
+            if (options.outWidth <= 0 || options.outHeight <= 0) return null;
+            float ratio = (float) options.outWidth / options.outHeight;
+            options.inJustDecodeBounds = false;
+            options.inSampleSize = Math.max(1, Math.min(options.outWidth, options.outHeight) / 256);
+            Bitmap decoded = BitmapFactory.decodeFile(str, options);
+            if (decoded == null) return null;
+            Bitmap thumb = ThumbnailUtils.extractThumbnail(ExifUtil.rotateBitmap(str, decoded), 128, Math.max(1, (int) (128.0f / ratio)));
+            String name = str.substring(str.lastIndexOf('/') + 1, str.lastIndexOf('.'));
+            File thumbDir = new File(str.substring(0, str.lastIndexOf('/')) + "/.thumb/");
+            if (!thumbDir.exists()) thumbDir.mkdirs();
+            String thumbPath = thumbDir.getPath() + "/" + name + "_TH.jpg";
+            try (FileOutputStream out = new FileOutputStream(thumbPath)) {
+                thumb.compress(Bitmap.CompressFormat.JPEG, 80, out);
+            }
+            return thumbPath;
+        } catch (Exception e) {
+            Log.e("ImageUtil", "saveThumb", e);
             return null;
         }
-        BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inJustDecodeBounds = true;
-        BitmapFactory.decodeFile(str, options);
-        float f = options.outWidth / options.outHeight;
-        options.inJustDecodeBounds = false;
-        options.inSampleSize = (int) f;
-        options.inPurgeable = true;
-        Bitmap extractThumbnail = ThumbnailUtils.extractThumbnail(ExifUtil.rotateBitmap(str, BitmapFactory.decodeFile(str, options)), 128, (int) (128.0f / f));
-        String substring = str.substring(str.lastIndexOf(47) + 1, str.lastIndexOf(46));
-        String substring2 = str.substring(0, str.lastIndexOf(47));
-        File file = new File(substring2 + "/.thumb/");
-        if (!file.exists()) {
-            file.mkdirs();
-        }
-        String str2 = substring2 + "/.thumb/" + substring + "_TH.jpg";
-        try {
-            extractThumbnail.compress(Bitmap.CompressFormat.JPEG, 80, new FileOutputStream(str2));
-        } catch (Exception e) {
-            Log.e("Image", e.getMessage(), e);
-        }
-        return str2;
     }
 
     public static void setPic(ImageView imageView, String str) {
-        if (str == null) {
-            return;
-        }
+        if (str == null || str.isEmpty()) return;
         try {
             File file = new File(str);
-            if (file.exists() && !file.isDirectory()) {
-                int width = imageView.getWidth();
-                if (width == 0) {
-                    width = imageView.getMeasuredWidth();
-                }
-                if (imageView.getHeight() == 0) {
-                    imageView.getMeasuredHeight();
-                }
-                BitmapFactory.Options options = new BitmapFactory.Options();
-                options.inJustDecodeBounds = true;
-                BitmapFactory.decodeFile(str, options);
-                int i = options.outWidth;
-                int i2 = options.outHeight;
-                options.inJustDecodeBounds = false;
-                options.inSampleSize = i / width;
-                options.inPurgeable = true;
-                imageView.setImageBitmap(ExifUtil.rotateBitmap(str, BitmapFactory.decodeFile(str, options)));
-                imageView.setAdjustViewBounds(true);
-                imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            }
+            if (!file.exists() || file.isDirectory()) return;
+            int width = imageView.getWidth();
+            if (width == 0) width = imageView.getMeasuredWidth();
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(str, options);
+            options.inJustDecodeBounds = false;
+            options.inSampleSize = width > 0 ? Math.max(1, options.outWidth / width) : 1;
+            Bitmap bitmap = BitmapFactory.decodeFile(str, options);
+            if (bitmap == null) return;
+            imageView.setImageBitmap(ExifUtil.rotateBitmap(str, bitmap));
+            imageView.setAdjustViewBounds(true);
+            imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.w("ImageUtil", "setPic", e);
         }
     }
 
@@ -144,152 +243,39 @@ public class ImageUtil {
     }
 
     public String getThumbPath(String str) {
-        if (str == null || str.isEmpty()) {
-            return null;
-        }
-        String substring = str.substring(str.lastIndexOf(47) + 1, str.lastIndexOf(46));
-        String substring2 = str.substring(0, str.lastIndexOf(47));
-        if (substring.substring(substring.length() - 3).equals("_TH")) {
-            return str;
-        }
-        String str2 = substring2 + "/.thumb/" + substring + "_TH.jpg";
-        return !new File(str2).exists() ? saveThumb(str) : str2;
-    }
-
-    public String getFilePath() {
-        return this.mFilePath;
+        if (str == null || str.isEmpty() || str.lastIndexOf('.') < 0 || str.lastIndexOf('/') < 0) return null;
+        String name = str.substring(str.lastIndexOf('/') + 1, str.lastIndexOf('.'));
+        if (name.endsWith("_TH")) return str;
+        String thumbPath = str.substring(0, str.lastIndexOf('/')) + "/.thumb/" + name + "_TH.jpg";
+        return new File(thumbPath).exists() ? thumbPath : saveThumb(str);
     }
 
     public void setOnDeleteImageListener(OnDeleteImageListener onDeleteImageListener) {
         this.mDeleteImageListener = onDeleteImageListener;
     }
 
-    public boolean CreatePhotoSourceDialog(Fragment fragment) {
-        this.mF = fragment;
-        String[] strArr = {fragment.getResources().getString(R.string.camera), this.mF.getResources().getString(R.string.gallery), "Remove Image"};
-        requestPermissionForWriting(fragment);
-        AlertDialog.Builder builder = new AlertDialog.Builder(this.mF.getActivity());
-        builder.setTitle("").setItems(strArr, new DialogInterface.OnClickListener() { // from class: com.easyfitness.utils.-$$Lambda$ImageUtil$tNqkeLVM_B3gFAiD8_FPf_3u5uA
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                ImageUtil.this.lambda$CreatePhotoSourceDialog$0$ImageUtil(dialogInterface, i);
-            }
-        });
-        builder.show();
-        return true;
+    public void setOnImageReadyListener(OnImageReadyListener listener) {
+        this.mImageReadyListener = listener;
     }
 
-    public /* synthetic */ void lambda$CreatePhotoSourceDialog$0$ImageUtil(DialogInterface dialogInterface, int i) {
-        OnDeleteImageListener onDeleteImageListener;
-        ((AlertDialog) dialogInterface).getListView();
-        if (i == 0) {
-            CropImage.activity().setGuidelines(CropImageView.Guidelines.ON).start(this.mF.getContext(), this.mF);
-            return;
-        }
-        if (i == 1) {
-            getGaleryPict(this.mF);
-        } else if (i == 2 && (onDeleteImageListener = this.mDeleteImageListener) != null) {
-            onDeleteImageListener.onDeleteImage(this);
-        }
-    }
-
-    private void dispatchTakePictureIntent(Fragment fragment) {
-        Intent intent = new Intent("android.media.action.IMAGE_CAPTURE");
-        if (intent.resolveActivity(this.mF.getActivity().getPackageManager()) != null) {
-            try {
-                File createImageFile = createImageFile(fragment);
-                this.mFilePath = createImageFile.getAbsolutePath();
-                intent.putExtra("output", FileProvider.getUriForFile(this.mF.getActivity(), this.mF.getActivity().getPackageName() + ".provider", createImageFile));
-                this.mF.startActivityForResult(intent, 1);
-            } catch (IOException unused) {
-            }
-        }
-    }
-
-    private void getGaleryPict(Fragment fragment) {
-        Intent intent = new Intent("android.intent.action.PICK");
-        intent.setType("image/*");
-        fragment.startActivityForResult(intent, 2);
-    }
-
-    public void galleryAddPic(Fragment fragment, String str) {
-        Intent intent = new Intent("android.intent.action.MEDIA_SCANNER_SCAN_FILE");
-        intent.setData(Uri.fromFile(new File(str)));
-        fragment.getActivity().sendBroadcast(intent);
-    }
-
-    private File createImageFile(Fragment fragment) throws IOException {
-        String str = "JPEG_" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + "_";
-        if (!"mounted".equals(Environment.getExternalStorageState())) {
-            return null;
-        }
-        File externalStoragePublicDirectory = Environment.getExternalStoragePublicDirectory("/FastnFitness/DCIM/");
-        if (!externalStoragePublicDirectory.exists()) {
-            externalStoragePublicDirectory.mkdirs();
-        }
-        return File.createTempFile(str, ".jpg", externalStoragePublicDirectory);
-    }
-
-    private void requestPermissionForWriting(Fragment fragment) {
-        if (ContextCompat.checkSelfPermission(fragment.getActivity(), "android.permission.WRITE_EXTERNAL_STORAGE") != 0) {
-            ActivityCompat.requestPermissions(fragment.getActivity(), new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"}, 102);
-        }
-    }
-
-    public File moveFile(File file, File file2) throws IOException {
-        return copyFile(file, file2, "", true);
-    }
-
-    public File moveFile(File file, File file2, String str) throws IOException {
-        return copyFile(file, file2, str, true);
-    }
-
-    public File copyFile(File file, File file2) throws IOException {
-        return copyFile(file, file2, "", false);
-    }
-
-    public File copyFile(File file, File file2, String str) throws IOException {
-        return copyFile(file, file2, str, false);
-    }
-
-    public File copyFile(File file, File file2, String str, boolean z) throws IOException {
-        File file3;
-        if (str.equals("")) {
-            file3 = new File(file2, file.getName());
-        } else {
-            file3 = new File(file2, str);
-        }
-        FileChannel channel = new FileOutputStream(file3).getChannel();
-        try {
-            FileChannel channel2 = new FileInputStream(file).getChannel();
-            try {
-                channel2.transferTo(0L, channel2.size(), channel);
-                channel2.close();
-                if (z) {
-                    file.delete();
-                }
-                if (channel2 != null) {
-                    channel2.close();
-                }
-                if (channel != null) {
-                    channel.close();
-                }
-                return file3;
-            } finally {
-            }
-        } catch (Throwable th) {
-            try {
-                throw th;
-            } catch (Throwable th2) {
-                if (channel != null) {
-                    try {
-                        channel.close();
-                    } catch (Throwable th3) {
-                        th.addSuppressed(th3);
+    /** Camera / Gallery / Remove. "Remove" is only offered when {@code hasImage}. */
+    public void CreatePhotoSourceDialog(boolean hasImage) {
+        Context ctx = host.requireContext();
+        CharSequence[] items = hasImage
+                ? new CharSequence[]{ctx.getString(R.string.camera), ctx.getString(R.string.gallery), ctx.getString(R.string.remove_image)}
+                : new CharSequence[]{ctx.getString(R.string.camera), ctx.getString(R.string.gallery)};
+        new MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.change_photo)
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        launchCamera();
+                    } else if (which == 1) {
+                        launchGallery();
+                    } else if (which == 2 && mDeleteImageListener != null) {
+                        mDeleteImageListener.onDeleteImage(this);
                     }
-                }
-                throw th2;
-            }
-        }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 }

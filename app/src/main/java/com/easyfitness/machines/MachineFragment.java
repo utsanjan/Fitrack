@@ -53,9 +53,10 @@ public class MachineFragment extends Fragment {
 
         @Override // android.text.TextWatcher
         public void onTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            MachineFragment.this.updateEmptyText(charSequence);
             if (charSequence.length() == 0) {
                 MachineFragment.this.refreshData();
-            } else {
+            } else if (MachineFragment.this.mTableAdapter != null) { // null while there are no exercises at all
                 MachineFragment.this.mTableAdapter.getFilter().filter(charSequence);
                 MachineFragment.this.mTableAdapter.notifyDataSetChanged();
             }
@@ -96,7 +97,7 @@ public class MachineFragment extends Fragment {
     }
 
     public /* synthetic */ void lambda$new$3$MachineFragment(View view) {
-        AppDialog cancelClickListener = new AppDialog(getContext(), 0).setTitleText("What type of exercise ?").setContentText("").setCancelText(getResources().getText(R.string.CardioLabel).toString()).setConfirmText(getResources().getText(R.string.FonteLabel).toString()).showCancelButton(true).setConfirmClickListener(new AppDialog.OnSweetClickListener() { // from class: com.easyfitness.machines.-$$Lambda$MachineFragment$oK7fnl8yMZPZOSxSQXOyhhikJSM
+        AppDialog cancelClickListener = new AppDialog(getContext(), 0).setTitleText(getString(R.string.what_type_of_exercise)).setCancelText(getResources().getText(R.string.CardioLabel).toString()).setConfirmText(getResources().getText(R.string.FonteLabel).toString()).showCancelButton(true).setConfirmClickListener(new AppDialog.OnSweetClickListener() { // from class: com.easyfitness.machines.-$$Lambda$MachineFragment$oK7fnl8yMZPZOSxSQXOyhhikJSM
             @Override // com.easyfitness.utils.AppDialog.OnSweetClickListener
             public final void onClick(AppDialog sweetAlertDialog) {
                 MachineFragment.this.lambda$null$1$MachineFragment(sweetAlertDialog);
@@ -108,10 +109,6 @@ public class MachineFragment extends Fragment {
             }
         });
         cancelClickListener.show();
-        cancelClickListener.getButton(-1).setBackgroundResource(R.color.background_odd);
-        cancelClickListener.getButton(-1).setTextSize(2, 12.0f);
-        cancelClickListener.getButton(-2).setBackgroundResource(R.color.background_odd);
-        cancelClickListener.getButton(-2).setTextSize(2, 12.0f);
     }
 
     public /* synthetic */ void lambda$null$1$MachineFragment(AppDialog sweetAlertDialog) {
@@ -163,6 +160,9 @@ public class MachineFragment extends Fragment {
         ListView listView = (ListView) inflate.findViewById(R.id.listMachine);
         this.machineList = listView;
         listView.setOnItemClickListener(this.onClickListItem);
+        this.emptyView = inflate.findViewById(R.id.machineEmpty);
+        com.easyfitness.utils.EmptyState.attach(listView, this.emptyView, R.drawable.ic_sym_exercise,
+                getString(R.string.empty_exercises_title), getString(R.string.empty_exercises_hint));
         this.mDbFonte = new DAOFonte(inflate.getContext());
         this.mDbMachine = new DAOMachine(inflate.getContext());
         return inflate;
@@ -195,6 +195,20 @@ public class MachineFragment extends Fragment {
 
     public DAOFonte getDB() {
         return this.mDbFonte;
+    }
+
+    private View emptyView;
+
+    /** "No exercises yet" normally; "No matches" while the search box has text. */
+    private void updateEmptyText(CharSequence query) {
+        if (this.emptyView == null) return;
+        if (query == null || query.length() == 0) {
+            com.easyfitness.utils.EmptyState.set(this.emptyView, R.drawable.ic_sym_exercise,
+                    getString(R.string.empty_exercises_title), getString(R.string.empty_exercises_hint));
+        } else {
+            com.easyfitness.utils.EmptyState.set(this.emptyView, R.drawable.ic_sym_search_off,
+                    getString(R.string.empty_search_title), getString(R.string.empty_search_hint, query.toString().trim()));
+        }
     }
 
     /* JADX INFO: Access modifiers changed from: private */

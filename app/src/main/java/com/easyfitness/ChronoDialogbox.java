@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.Button;
+import com.easyfitness.utils.M3DialogWindow;
+import com.google.android.material.button.MaterialButton;
 import gr.antoniom.chronometer.Chronometer;
 
 /* loaded from: classes.dex */
@@ -35,8 +37,9 @@ public class ChronoDialogbox extends Dialog implements View.OnClickListener {
     @Override // android.app.Dialog
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        setTitle(this.c.getResources().getString(R.string.ChronometerLabel));
+        M3DialogWindow.prepare(this);
         setContentView(R.layout.dialog_chrono);
+        M3DialogWindow.style(this);
         setCanceledOnTouchOutside(false);
         this.startstop = (Button) findViewById(R.id.btn_startstop);
         this.exit = (Button) findViewById(R.id.btn_exit);
@@ -49,7 +52,7 @@ public class ChronoDialogbox extends Dialog implements View.OnClickListener {
         this.chrono.start();
         this.startTime = SystemClock.elapsedRealtime();
         this.chronoStarted = true;
-        this.startstop.setText("Stop");
+        showRunning(true);
     }
 
     @Override // android.view.View.OnClickListener
@@ -59,7 +62,7 @@ public class ChronoDialogbox extends Dialog implements View.OnClickListener {
                 this.chrono.stop();
                 this.chronoStarted = false;
                 this.chrono.setText("00:00:0");
-                this.startstop.setText("Start");
+                showRunning(false);
                 dismiss();
         } else if (switchId1 == R.id.btn_reset) {
                 long elapsedRealtime = SystemClock.elapsedRealtime();
@@ -72,7 +75,7 @@ public class ChronoDialogbox extends Dialog implements View.OnClickListener {
                     this.chrono.stop();
                     this.stopTime = SystemClock.elapsedRealtime();
                     this.chronoStarted = false;
-                    this.startstop.setText("Start");
+                    showRunning(false);
                 } else {
                     if (this.chronoResetted) {
                         long elapsedRealtime2 = SystemClock.elapsedRealtime();
@@ -85,9 +88,17 @@ public class ChronoDialogbox extends Dialog implements View.OnClickListener {
                     }
                     this.chrono.start();
                     this.chronoStarted = true;
-                    this.startstop.setText("Stop");
+                    showRunning(true);
                 }
                 this.chronoResetted = false;
+        }
+    }
+
+    /** Start/stop button shows the action it will perform next. */
+    private void showRunning(boolean running) {
+        this.startstop.setText(running ? R.string.player_stop : R.string.start);
+        if (this.startstop instanceof MaterialButton) {
+            ((MaterialButton) this.startstop).setIconResource(running ? R.drawable.ic_m3_pause : R.drawable.ic_m3_play);
         }
     }
 }

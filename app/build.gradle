@@ -11,8 +11,8 @@ android {
         applicationId 'com.utsanjan.fitrack'
         minSdk 26
         targetSdk 37
-        versionCode 32
-        versionName '1.0.0'
+        versionCode 33
+        versionName '0.18.0'
     }
 
     buildTypes {
@@ -55,6 +55,7 @@ dependencies {
     implementation 'com.github.PhilJay:MPAndroidChart:v3.0.3'
     implementation 'net.sourceforge.javacsv:javacsv:2.0'
     implementation 'pl.droidsonroids.gif:android-gif-drawable:1.2.32'
-    implementation 'com.ogaclejapan.smarttablayout:library:2.0.0'
     implementation 'com.ogaclejapan.smarttablayout:utils-v4:2.0.0'
+
+    testImplementation 'junit:junit:4.13.2'
 }

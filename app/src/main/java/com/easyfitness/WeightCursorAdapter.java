@@ -27,17 +27,12 @@ public class WeightCursorAdapter extends CursorAdapter {
     @Override // android.widget.CursorAdapter
     public void bindView(View view, Context context, Cursor cursor) {
         CardView cardView = (CardView) view.findViewById(R.id.CARDVIEW);
-        if (cursor.getPosition() % 2 == 1) {
-            cardView.setBackgroundColor(context.getResources().getColor(R.color.background_even));
-        } else {
-            cardView.setBackgroundColor(context.getResources().getColor(R.color.background));
-        }
         TextView textView = (TextView) view.findViewById(R.id.DATE_CELL);
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DAOUtils.DATE_FORMAT);
             simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
             Date parse = simpleDateFormat.parse(cursor.getString(1));
-            DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(context.getApplicationContext());
+            DateFormat dateFormat = com.easyfitness.utils.DateConverter.displayDateFormat();
             dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
             textView.setText(dateFormat.format(parse));
         } catch (ParseException e) {

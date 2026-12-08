@@ -48,6 +48,36 @@
         <item name="colorTertiaryFixedDim">@color/md_theme_tertiary_fixed_dim</item>
         <item name="colorOnTertiaryFixed">@color/md_theme_on_tertiary_fixed</item>
         <item name="colorOnTertiaryFixedVariant">@color/md_theme_on_tertiary_fixed_variant</item>
+        <!-- Typeface: Google Sans Flex everywhere (styles in type.xml). -->
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.App.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.App.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.App.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.App.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.App.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.App.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.App.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.App.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.App.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.App.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.App.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.App.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.App.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.App.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.App.LabelSmall</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.Legacy</item>
+        <item name="android:textAppearanceSmall">@style/TextAppearance.App.Legacy.Small</item>
+        <item name="android:textAppearanceMedium">@style/TextAppearance.App.Legacy.Medium</item>
+        <item name="android:textAppearanceLarge">@style/TextAppearance.App.Legacy.Large</item>
+        <item name="android:textAppearanceListItem">@style/TextAppearance.App.Legacy.ListItem</item>
+        <item name="android:textAppearanceListItemSmall">@style/TextAppearance.App.Legacy.ListItemSmall</item>
+        <item name="android:textAppearanceListItemSecondary">@style/TextAppearance.App.Legacy.ListItemSecondary</item>
+        <item name="android:textAppearanceButton">@style/TextAppearance.App.Legacy.Button</item>
+        <item name="android:textAppearanceSmallInverse">@style/TextAppearance.App.Legacy.SmallInverse</item>
+        <item name="android:textAppearanceMediumInverse">@style/TextAppearance.App.Legacy.MediumInverse</item>
+        <item name="android:textAppearanceLargeInverse">@style/TextAppearance.App.Legacy.LargeInverse</item>
+        <item name="snackbarStyle">@style/Widget.App.Snackbar</item>
+        <item name="popupMenuStyle">@style/Widget.App.PopupMenu</item>
+        <item name="snackbarTextViewStyle">@style/Widget.App.Snackbar.TextView</item>
         <item name="toolbarStyle">@style/Widget.App.Toolbar</item>
         <item name="tabStyle">@style/Widget.App.TabLayout</item>
         <item name="materialCardViewStyle">@style/Widget.App.CardView</item>
@@ -78,14 +108,37 @@
         <item name="titleTextColor">@color/on_app_bar</item>
         <item name="subtitleTextColor">@color/on_app_bar_variant</item>
         <item name="materialThemeOverlay">@style/ThemeOverlay.App.AppBar</item>
+        <!-- Keep nav/menu buttons centred in the bar when it is padded for the status bar. -->
+        <item name="buttonGravity">center_vertical</item>
+        <item name="popupTheme">@style/ThemeOverlay.App.AppBarPopup</item>
     </style>
 
     <style name="ThemeOverlay.App.AppBar" parent="">
+        <item name="colorPrimary">@color/on_app_bar</item>
         <item name="colorControlNormal">@color/on_app_bar</item>
         <item name="colorOnSurface">@color/on_app_bar</item>
         <item name="colorOnSurfaceVariant">@color/on_app_bar</item>
         <item name="android:textColorPrimary">@color/on_app_bar</item>
         <item name="actionMenuTextColor">@color/on_app_bar</item>
+    </style>
+
+    <!-- Overflow / popup menus opened from the app bar: undo the on-app-bar colors. -->
+    <style name="ThemeOverlay.App.AppBarPopup" parent="ThemeOverlay.Material3">
+        <item name="colorPrimary">@color/md_theme_primary</item>
+        <item name="colorControlNormal">@color/md_theme_on_surface_variant</item>
+        <item name="colorOnSurface">@color/md_theme_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_on_surface_variant</item>
+        <item name="android:textColorPrimary">@color/md_theme_on_surface</item>
+        <item name="android:textColorSecondary">@color/md_theme_on_surface_variant</item>
+        <item name="actionMenuTextColor">@color/md_theme_on_surface</item>
+    </style>
+
+    <!-- Popup menus: rounded surface, opening just below their anchor. -->
+    <style name="Widget.App.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup_menu</item>
+        <item name="android:popupElevation">3dp</item>
+        <item name="overlapAnchor">false</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
     </style>
 
     <!-- Tabs sit directly under the brand-colored app bar. -->

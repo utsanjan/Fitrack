@@ -7,22 +7,21 @@
 </h1>
 
 <p align="center">
-  An offline workout log and body tracker for Android: log your sets, watch your lifts go up, and keep an eye on your weight and measurements.
-</p>
-
-<p align="center">
-  <a href="https://github.com/utsanjan/Fitrack/releases/latest">
-    <img src="https://img.shields.io/badge/Download-APK-1B69C9?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK" height="40">
-  </a>
-</p>
-
-<p align="center">
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+">
   <img src="https://img.shields.io/badge/offline-100%25-blue" alt="Works offline">
   <img src="https://img.shields.io/badge/ads-none-brightgreen" alt="No ads">
   <a href="https://github.com/utsanjan/Fitrack/releases"><img src="https://img.shields.io/github/v/release/utsanjan/Fitrack?color=1B69C9" alt="Latest release"></a>
 </p>
 
+<p align="center">
+  An offline workout log and body tracker for Android:<br>log your sets, watch your lifts go up, and keep<br>an eye on your weight and measurements.
+</p><br>
+
+<p align="center">
+  <a href="https://github.com/utsanjan/Fitrack/releases/latest">
+    <img src="https://img.shields.io/badge/Download-APK-1B69C9?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK" height="40">
+  </a>
+</p><br>
 <p align="center">
   <img src="docs/screenshots/screen-1.webp" width="120" height="260" alt="Logging a set">
   <img src="docs/screenshots/screen-2.webp" width="120" height="260" alt="Progress graph for an exercise">
